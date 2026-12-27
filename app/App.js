@@ -8,8 +8,8 @@ import {
   StyleSheet, Platform, StatusBar, Linking,
 } from 'react-native';
 
-// Logo mới của Strawvolution (đã tách nền đen sang trong suốt để đặt trên nền màu bã mía)
-const LOGO_URI = 'data:image/png;base64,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';
+// Logo Strawvolution 320x320 mượt anti-aliased trên nền bã mía (#E8E0CB)
+const LOGO_URI = 'data:image/png;base64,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';
 
 // Bảng màu lấy cảm hứng từ giấy & sợi bã mía tự nhiên
 const C = {
@@ -329,7 +329,7 @@ const SketchIcon = ({ name, size = 22, color = C.ink, stroke = 1.8 }) => {
 
 const LogoMark = ({ size = 44 }) => (
   <View style={{ width: size, height: size, borderRadius: Math.round(size * 0.24), backgroundColor: C.bagasse, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-    <Image source={{ uri: LOGO_URI }} style={{ width: size * 0.88, height: size * 0.88 }} resizeMode="contain" />
+    <Image source={{ uri: LOGO_URI }} style={{ width: size * 0.92, height: size * 0.92 }} resizeMode="contain" />
   </View>
 );
 
@@ -402,20 +402,30 @@ const MAP_ROUTES = [
   { id: 'C1-A2', from: 'C1', to: 'A2', fromRole: 'C', toRole: 'A', distance: '~58 km', via: 'QL13 → An Sương → QL1A (trả phụ phẩm)', color: '#6B56A8', dashed: true, waypoints: [[10.9804, 106.6519], [10.9150, 106.6950], [10.8231, 106.6297], [10.7350, 106.5650], [10.6375, 106.4892]] },
 ];
 
+// Tính vị trí xe & tách đoạn đường đã đi / chưa đi dọc theo lộ trình đường bộ thực tế
 const splitPathAt = (pts, prog) => {
   if (!pts || pts.length < 2) return { pos: pts?.[0] || [10.77, 106.7], traveled: pts || [], remaining: [] };
-  const segs = []; let total = 0;
+  const segs = [];
+  let total = 0;
   for (let i = 0; i < pts.length - 1; i++) {
     const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
-    segs.push(d); total += d;
+    segs.push(d);
+    total += d;
   }
   const target = Math.max(0, Math.min(1, prog)) * total;
   let acc = 0;
   for (let i = 0; i < segs.length; i++) {
     if (acc + segs[i] >= target || i === segs.length - 1) {
       const localT = segs[i] > 0 ? (target - acc) / segs[i] : 0;
-      const cur = [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * localT, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * localT];
-      return { pos: cur, traveled: [...pts.slice(0, i + 1), cur], remaining: [cur, ...pts.slice(i + 1)] };
+      const cur = [
+        pts[i][0] + (pts[i + 1][0] - pts[i][0]) * localT,
+        pts[i][1] + (pts[i + 1][1] - pts[i][1]) * localT,
+      ];
+      return {
+        pos: cur,
+        traveled: [...pts.slice(0, i + 1), cur],
+        remaining: [cur, ...pts.slice(i + 1)],
+      };
     }
     acc += segs[i];
   }
@@ -435,13 +445,6 @@ const INITIAL_TRUCKS = [
   { id: 'XE-10', plate: '63C-441.09', driver: 'Anh Đạt', eta: '14:15 hôm nay', routeId: 'B2-D1', order: '#SV10261', cargo: 'Giao thẳng B→D · 8 tấn', speed: 0.016, start: 0.52 },
   { id: 'XE-11', plate: '61C-809.21', driver: 'Anh Vũ', eta: '16:30 hôm nay', routeId: 'C1-A2', order: '#SV10264', cargo: 'Trả phụ phẩm C→A · 11 tấn', speed: 0.015, start: 0.38 },
 ];
-
-const ROLE_MAP_DESC = {
-  A: 'Tuyến của Nông dân A: A ⇄ B, A ⇄ D và nhận hoàn trả phụ phẩm từ C → A.',
-  B: 'Tuyến của Thu mua B: A ⇄ B, giao nhà máy B → C và giao thẳng B → D.',
-  C: 'Tuyến của Nhà sản xuất C: nhận từ B → C, giao C → D và hoàn trả C → A.',
-  D: 'Tuyến của Người tiêu dùng D: nhận hàng từ C, B, A và hoàn trả D → A.',
-};
 
 const TILE_SIZE = 256;
 const toWorldPx = (lat, lng, zoom) => {
@@ -493,9 +496,15 @@ const ArrowLine = ({ x1, y1, x2, y2, color = C.ink, thickness = 2.6, dashed = fa
       <View
         pointerEvents="none"
         style={{
-          position: 'absolute', left: x2 - head / 2, top: y2 - head / 2,
-          width: head, height: head, borderTopWidth: thickness, borderRightWidth: thickness,
-          borderColor: color, transform: [{ rotate: `${angle + 45}deg` }],
+          position: 'absolute',
+          left: x2 - head / 2,
+          top: y2 - head / 2,
+          width: head,
+          height: head,
+          borderTopWidth: thickness,
+          borderRightWidth: thickness,
+          borderColor: color,
+          transform: [{ rotate: `${angle + 45}deg` }],
         }}
       />
     </React.Fragment>
@@ -555,13 +564,17 @@ export default function App() {
     }
   }, []);
 
+  // Đa ngôn ngữ (mặc định Tiếng Việt)
   const [lang, setLang] = useState('vi');
   const [langOpen, setLangOpen] = useState(false);
   const tr = I18N[lang] || I18N.vi;
   const curLang = LANGS.find((l) => l.code === lang) || LANGS[0];
 
-  const [authMode, setAuthMode] = useState('login');
-  const [accounts, setAccounts] = useState([{ id: 'demo@strawvolution.vn', pass: '123456', name: 'Nguyễn Văn An', role: 'B' }]);
+  // Đăng nhập / Đăng ký (Demo local — Bước 2 sẽ nối Supabase Auth)
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+  const [accounts, setAccounts] = useState([
+    { id: 'demo@strawvolution.vn', pass: '123456', name: 'Nguyễn Văn An', role: 'B' },
+  ]);
   const [user, setUser] = useState(null);
   const [loginId, setLoginId] = useState('demo@strawvolution.vn');
   const [loginPass, setLoginPass] = useState('123456');
@@ -572,7 +585,7 @@ export default function App() {
   const [authErr, setAuthErr] = useState('');
 
   const [role, setRole] = useState('B');
-  const [view, setView] = useState('auth');
+  const [view, setView] = useState('auth'); // Bắt đầu ở màn Đăng nhập / Đăng ký
   const [tab, setTab] = useState('home');
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [sel, setSel] = useState(0);
@@ -593,7 +606,8 @@ export default function App() {
   const [threads, setThreads] = useState(INITIAL_THREADS);
   const [threadId, setThreadId] = useState('ttc');
   const [draft, setDraft] = useState('');
-  const [mapScopeRole, setMapScopeRole] = useState('B');
+  const [mapMode, setMapMode] = useState('my'); // 'my' (lộ trình riêng tư) | 'find' (tìm đối tác kết nối)
+  const [partnerFilter, setPartnerFilter] = useState('ALL');
   const [mapZoom, setMapZoom] = useState(8);
   const [satellite, setSatellite] = useState(false);
   const [mapRoute, setMapRoute] = useState('ALL');
@@ -605,7 +619,7 @@ export default function App() {
   const [toast, setToast] = useState('');
 
   useEffect(() => {
-    setMapScopeRole(role); setMapRoute('ALL'); setSelectedMapItem(null);
+    setMapRoute('ALL'); setSelectedMapItem(null); setPartnerFilter('ALL');
     setMapZoom(role === 'C' || role === 'D' ? 9 : 8);
   }, [role]);
 
@@ -627,19 +641,31 @@ export default function App() {
     if (!id || !loginPass.trim()) { setAuthErr('Vui lòng nhập đầy đủ tài khoản và mật khẩu.'); return; }
     const found = accounts.find((a) => a.id.toLowerCase() === id && a.pass === loginPass);
     if (!found) { setAuthErr('Sai thông tin (thử demo@strawvolution.vn / 123456 hoặc đăng ký mới).'); return; }
-    setUser(found); setRole(found.role); go('home', 'home'); showToast(`Chào ${found.name}!`);
+    setUser(found); setRole(found.role); go('home', 'home');
+    showToast(`Chào ${found.name}!`);
   };
 
   const handleRegister = () => {
     setAuthErr('');
-    if (!regName.trim() || !regId.trim() || regPass.length < 4) { setAuthErr('Nhập tên, SĐT/Email và mật khẩu từ 4 ký tự.'); return; }
+    if (!regName.trim() || !regId.trim() || regPass.length < 4) {
+      setAuthErr('Nhập tên, SĐT/Email và mật khẩu từ 4 ký tự.');
+      return;
+    }
     const newAcc = { id: regId.trim(), pass: regPass, name: regName.trim(), role: regRole };
-    setAccounts((p) => [newAcc, ...p]); setUser(newAcc); setRole(regRole); go('home', 'home');
+    setAccounts((p) => [newAcc, ...p]);
+    setUser(newAcc); setRole(regRole); go('home', 'home');
     showToast(`Đăng ký thành công · Vai trò ${regRole}`);
   };
 
-  const handleQuickDemo = () => { setUser({ id: 'guest', name: 'Khách dùng thử', role }); go('role'); };
-  const handleLogout = () => { setUser(null); setAuthErr(''); go('auth'); showToast('Đã đăng xuất'); };
+  const handleQuickDemo = () => {
+    const guest = { id: 'guest', name: 'Khách dùng thử', role };
+    setUser(guest); go('role');
+  };
+
+  const handleLogout = () => {
+    setUser(null); setAuthErr(''); go('auth');
+    showToast('Đã đăng xuất');
+  };
 
   const placeOrder = () => {
     const o = { id: `#SV${10235 + orders.length}`, product: selectedItem.name, qtyLabel: fmtQty(qty), partner: selectedItem.seller, route: `${selectedItem.location} → Điểm nhận (${role})`, status: 'Đang xử lý', step: 1, eta: 'Chờ đối tác xác nhận' };
@@ -695,12 +721,15 @@ export default function App() {
   // ---------- MÀN ĐĂNG NHẬP / ĐĂNG KÝ ----------
   const renderAuth = () => (
     <View>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4 }}><LangPill /></View>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4 }}>
+        <LangPill />
+      </View>
       <View style={{ alignItems: 'center', paddingTop: 6, paddingBottom: 18 }}>
         <LogoMark size={80} />
         <T h style={{ fontSize: 24, color: C.forest, marginTop: 12, letterSpacing: -0.3 }}>Strawvolution</T>
         <T style={{ fontSize: 12.5, color: C.mute, marginTop: 2 }}>From Waste to Worth</T>
       </View>
+
       <View style={st.segWrap}>
         <Pressable onPress={() => { setAuthMode('login'); setAuthErr(''); }} style={[st.segItem, authMode === 'login' && { backgroundColor: C.forest }]}>
           <T bold style={{ fontSize: 13, color: authMode === 'login' ? '#fff' : C.ink }}>{tr.login}</T>
@@ -709,6 +738,7 @@ export default function App() {
           <T bold style={{ fontSize: 13, color: authMode === 'register' ? '#fff' : C.ink }}>{tr.register}</T>
         </Pressable>
       </View>
+
       <Card style={{ marginTop: 6 }}>
         {authMode === 'login' ? (
           <View>
@@ -740,6 +770,7 @@ export default function App() {
           </View>
         )}
       </Card>
+
       <Btn title={tr.quickDemo} alt onPress={handleQuickDemo} style={{ marginTop: 4 }} />
       <DemoFootnote text="Tài khoản mẫu: demo@strawvolution.vn / 123456 · Bước 2 sẽ nối Supabase Auth." />
     </View>
@@ -822,12 +853,18 @@ export default function App() {
               </>
             ) : null}
 
-            {/* Đường chéo chữ X ở giữa: B → D và C → A */}
-            {branchBD ? <ArrowLine x1={224} y1={86} x2={96} y2={182} color={C.gold} thickness={2.4} /> : null}
-            {branchCA ? <ArrowLine x1={224} y1={182} x2={96} y2={86} color={C.purple} thickness={2.4} /> : null}
+            {/* Đường chéo giữa tạo hình chữ X đúng sơ đồ: B → D và C → A */}
+            {branchBD ? (
+              <ArrowLine x1={224} y1={86} x2={96} y2={182} color={C.gold} thickness={2.4} />
+            ) : null}
+            {branchCA ? (
+              <ArrowLine x1={224} y1={182} x2={96} y2={86} color={C.purple} thickness={2.4} />
+            ) : null}
+
             {branchBD ? <T bold style={{ position: 'absolute', left: 178, top: 104, fontSize: 9.5, color: '#8A6315' }}>B→D</T> : null}
             {branchCA ? <T bold style={{ position: 'absolute', left: 178, top: 154, fontSize: 9.5, color: C.purple }}>C→A</T> : null}
 
+            {/* 4 nút góc A (Nông dân), B (Thu mua/Xe mía), C (Nhà máy), D (Người tiêu dùng) */}
             {ROLES.map((n) => {
               const p = nodes[n.id]; const active = loopNode === n.id;
               return (
@@ -897,10 +934,12 @@ export default function App() {
           <LangPill />
           <Pressable onPress={() => go('role')} style={[st.roleSwitch, { marginLeft: 6 }]}><T bold style={{ fontSize: 11.5 }}>{tr.switchRole} {role}</T></Pressable>
         </View>
+
         <Pressable onPress={() => go('market', 'home')} style={st.searchBar}>
           <SketchIcon name="search" size={18} color={C.mute} />
           <T numberOfLines={1} style={{ color: C.mute, marginLeft: 9, flex: 1, fontSize: 13.5 }}>{tr.searchPh}</T>
         </Pressable>
+
         <View style={st.grid}>
           {shortcuts.map(([ic, l, fn]) => (
             <Pressable key={l} onPress={fn} style={st.shortcut}>
@@ -909,6 +948,7 @@ export default function App() {
             </Pressable>
           ))}
         </View>
+
         {activeOrder ? (
           <Card onPress={() => go('map', 'map')} style={{ paddingVertical: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -928,11 +968,13 @@ export default function App() {
             </View>
           </Card>
         ) : null}
+
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6, marginBottom: 4 }}>
           <T h style={{ fontSize: 15.5 }}>{tr.newNearYou}</T>
           <Pressable onPress={() => go('market', 'home')}><T bold style={{ fontSize: 12.5, color: C.forest }}>{tr.seeMore}</T></Pressable>
         </View>
         <T style={{ fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{tr.refPriceNote}</T>
+
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {items.map((it) => (
             <Card key={it.id} onPress={() => openItem(it.id)} style={{ width: 196, marginRight: 10, padding: 11 }}>
@@ -944,6 +986,7 @@ export default function App() {
             </Card>
           ))}
         </ScrollView>
+
         <Card onPress={() => go('loop', 'home')} style={{ backgroundColor: C.bagasse, flexDirection: 'row', alignItems: 'center' }}>
           <View style={[st.sketchWell, { backgroundColor: C.surface }]}><SketchIcon name="loop" size={22} color={C.forest} /></View>
           <View style={{ flex: 1, marginLeft: 11 }}>
@@ -1142,19 +1185,48 @@ export default function App() {
 
   const renderMap = () => {
     const MAP_H = 345; const MAP_W = mapWidth;
-    const facMap = {}; FACILITIES.forEach((f) => { facMap[f.id] = f; });
-    const roleRoutes = MAP_ROUTES.filter((r) => r.fromRole === mapScopeRole || r.toRole === mapScopeRole);
-    const activeRoutes = mapRoute === 'ALL' ? roleRoutes : roleRoutes.filter((r) => r.id === mapRoute);
-    const facIdSet = {}; activeRoutes.forEach((r) => { facIdSet[r.from] = true; facIdSet[r.to] = true; });
-    const visibleFacs = FACILITIES.filter((f) => facIdSet[f.id]);
-    const activeRouteIds = {}; activeRoutes.forEach((r) => { activeRouteIds[r.id] = true; });
-    const visibleTrucks = INITIAL_TRUCKS.filter((trK) => activeRouteIds[trK.routeId]);
+    const myOrgId = role === 'A' ? 'A2' : role === 'B' ? 'B1' : role === 'C' ? 'C1' : 'D1';
+    const facMap = {};
+    FACILITIES.forEach((f) => {
+      facMap[f.id] = f.id === myOrgId && user?.name && user.id !== 'guest'
+        ? { ...f, name: user.name }
+        : f;
+    });
+    const myOrg = facMap[myOrgId];
 
-    const focusedTruck = (selectedMapItem?.type === 'truck' && visibleTrucks.find((t) => t.id === selectedMapItem.data?.id)) || visibleTrucks[0];
+    // Chế độ 1 ('my'): BẢO MẬT — chỉ hiện các tuyến & xe thuộc đúng cơ sở/tài khoản đang đăng nhập
+    const myRoutes = MAP_ROUTES.filter((r) => r.from === myOrgId || r.to === myOrgId);
+    const activeRoutes = mapMode === 'my'
+      ? (mapRoute === 'ALL' ? myRoutes : myRoutes.filter((r) => r.id === mapRoute))
+      : [];
+
+    const activeRouteIds = {}; activeRoutes.forEach((r) => { activeRouteIds[r.id] = true; });
+    const visibleTrucks = mapMode === 'my' ? INITIAL_TRUCKS.filter((trK) => activeRouteIds[trK.routeId]) : [];
+
+    // Cơ sở hiển thị trên map:
+    // - 'my': chỉ hiện cơ sở của mình + đối tác đang có đơn giao dịch với mình
+    // - 'find': hiện điểm vị trí công khai của các đối tác muốn tìm kết nối (không lộ tuyến đường riêng của bên khác)
+    let visibleFacs = [];
+    if (mapMode === 'my') {
+      const idSet = { [myOrgId]: true };
+      activeRoutes.forEach((r) => { idSet[r.from] = true; idSet[r.to] = true; });
+      visibleFacs = FACILITIES.filter((f) => idSet[f.id]).map((f) => facMap[f.id]);
+    } else {
+      visibleFacs = FACILITIES
+        .filter((f) => f.id === myOrgId || partnerFilter === 'ALL' || f.role === partnerFilter)
+        .map((f) => facMap[f.id]);
+    }
+
+    const focusedTruck = mapMode === 'my'
+      ? ((selectedMapItem?.type === 'truck' && visibleTrucks.find((t) => t.id === selectedMapItem.data?.id)) || visibleTrucks[0])
+      : null;
     const focusedRoute = focusedTruck ? activeRoutes.find((r) => r.id === focusedTruck.routeId) || activeRoutes[0] : activeRoutes[0];
-    const focusedFrom = facMap[focusedRoute.from];
-    const focusedTo = facMap[focusedRoute.to];
+    const focusedFrom = focusedRoute ? facMap[focusedRoute.from] : null;
+    const focusedTo = focusedRoute ? facMap[focusedRoute.to] : null;
     const focusedProg = focusedTruck ? (focusedTruck.start + tick * focusedTruck.speed) % 1 : 0.5;
+    const selectedPartner = mapMode === 'find'
+      ? ((selectedMapItem?.type === 'fac' && visibleFacs.find((f) => f.id === selectedMapItem.data?.id)) || visibleFacs.find((f) => f.id !== myOrgId) || myOrg)
+      : null;
 
     const rawLat = visibleFacs.reduce((s, f) => s + f.lat, 0) / Math.max(1, visibleFacs.length);
     const rawLng = visibleFacs.reduce((s, f) => s + f.lng, 0) / Math.max(1, visibleFacs.length);
@@ -1171,32 +1243,66 @@ export default function App() {
       }
     }
 
+    const openPartnerDir = (partner) => {
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${myOrg.lat},${myOrg.lng}&destination=${partner.lat},${partner.lng}&travelmode=driving`;
+      Linking.openURL(url);
+    };
+
     return (
       <View>
-        <Header title={`${tr.mapTitle} · ${mapScopeRole}`} sub={`${visibleFacs.length} cơ sở · ${visibleTrucks.length} xe đang chạy`} onBack={() => go('home', 'home')} />
-        <View style={st.segWrap}>
-          {['A', 'B', 'C', 'D'].map((r) => (
-            <Pressable key={r} onPress={() => { setMapScopeRole(r); setMapRoute('ALL'); setSelectedMapItem(null); setMapZoom(r === 'C' || r === 'D' ? 9 : 8); }} style={[st.segItem, mapScopeRole === r && { backgroundColor: C.forest }]}>
-              <T bold style={{ fontSize: 12.5, color: mapScopeRole === r ? '#fff' : C.ink }}>Map {r}</T>
-            </Pressable>
-          ))}
-        </View>
-        <T style={{ fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{ROLE_MAP_DESC[mapScopeRole]}</T>
+        <Header
+          title={tr.mapTitle}
+          sub={mapMode === 'my' ? `${myOrg.name} · ${visibleTrucks.length} xe của bạn` : `${visibleFacs.length - 1} đối tác quanh khu vực`}
+          onBack={() => go('home', 'home')}
+        />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
-          <Pressable onPress={() => setMapRoute('ALL')} style={[st.chip, mapRoute === 'ALL' && st.chipActive]}><T bold style={{ fontSize: 12, color: mapRoute === 'ALL' ? '#fff' : C.ink }}>Tất cả ({roleRoutes.length})</T></Pressable>
-          {roleRoutes.map((r) => (
-            <Pressable key={r.id} onPress={() => setMapRoute(r.id)} style={[st.chip, mapRoute === r.id && st.chipActive]}>
-              <T bold style={{ fontSize: 12, color: mapRoute === r.id ? '#fff' : C.ink }}>{r.from} → {r.to}{r.dashed ? ' · linh hoạt' : ''}</T>
+        {/* 2 chế độ: Đơn của tôi (bảo mật riêng tư) | Tìm đối tác kết nối */}
+        <View style={st.segWrap}>
+          <Pressable onPress={() => { setMapMode('my'); setSelectedMapItem(null); }} style={[st.segItem, mapMode === 'my' && { backgroundColor: C.forest }]}>
+            <T bold style={{ fontSize: 12.5, color: mapMode === 'my' ? '#fff' : C.ink }}>Đơn của tôi ({myRoutes.length})</T>
+          </Pressable>
+          <Pressable onPress={() => { setMapMode('find'); setSelectedMapItem(null); }} style={[st.segItem, mapMode === 'find' && { backgroundColor: C.forest }]}>
+            <T bold style={{ fontSize: 12.5, color: mapMode === 'find' ? '#fff' : C.ink }}>Tìm đối tác kết nối</T>
+          </Pressable>
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, paddingHorizontal: 2 }}>
+          <SketchIcon name="shield" size={14} color={C.forest} stroke={1.8} />
+          <T style={{ fontSize: 11.5, color: C.mute, marginLeft: 6, flex: 1 }}>
+            {mapMode === 'my'
+              ? `Bảo mật riêng tư · Chỉ hiện lộ trình của ${myOrg.name} (${role}), ẩn tuyến của doanh nghiệp khác.`
+              : `Chạm vào từng cơ sở trên bản đồ để xem vị trí và kết nối (không lộ lộ trình xe của bên khác).`}
+          </T>
+        </View>
+
+        {/* Thanh lọc tuyến của mình (chế độ 'my') hoặc lọc vai trò đối tác (chế độ 'find') */}
+        {mapMode === 'my' ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
+            <Pressable onPress={() => setMapRoute('ALL')} style={[st.chip, mapRoute === 'ALL' && st.chipActive]}>
+              <T bold style={{ fontSize: 12, color: mapRoute === 'ALL' ? '#fff' : C.ink }}>Tất cả đơn của tôi ({myRoutes.length})</T>
             </Pressable>
-          ))}
-        </ScrollView>
+            {myRoutes.map((r) => (
+              <Pressable key={r.id} onPress={() => setMapRoute(r.id)} style={[st.chip, mapRoute === r.id && st.chipActive]}>
+                <T bold style={{ fontSize: 12, color: mapRoute === r.id ? '#fff' : C.ink }}>{r.from} → {r.to}</T>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
+            {[['ALL', 'Tất cả đối tác'], ['A', 'Nông dân (A)'], ['B', 'Thu mua (B)'], ['C', 'Nhà sản xuất (C)'], ['D', 'Điểm bán (D)']].map(([k, lb]) => (
+              <Pressable key={k} onPress={() => setPartnerFilter(k)} style={[st.chip, partnerFilter === k && st.chipActive]}>
+                <T bold style={{ fontSize: 12, color: partnerFilter === k ? '#fff' : C.ink }}>{lb}</T>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
 
         <Card style={{ padding: 6 }}>
           <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w > 200 && w !== mapWidth) setMapWidth(w); }} style={{ width: '100%', height: MAP_H, borderRadius: 10, overflow: 'hidden', backgroundColor: '#DCE5D5', position: 'relative' }}>
             {tiles.map((t) => <Image key={t.key} source={{ uri: t.uri }} style={{ position: 'absolute', left: t.left, top: t.top, width: TILE_SIZE, height: TILE_SIZE }} resizeMode="cover" />)}
 
-            {focusedTruck ? (
+            {/* Banner đầu map */}
+            {mapMode === 'my' && focusedTruck && focusedFrom && focusedTo ? (
               <View style={st.tiktokTopBanner}>
                 <SketchIcon name="truck" size={18} color={C.forest} />
                 <View style={{ flex: 1, marginLeft: 8 }}>
@@ -1204,8 +1310,17 @@ export default function App() {
                   <T numberOfLines={1} style={{ fontSize: 10.5, color: C.forest }}>{focusedRoute.via} · {Math.round(focusedProg * 100)}%</T>
                 </View>
               </View>
+            ) : selectedPartner ? (
+              <View style={st.tiktokTopBanner}>
+                <SketchIcon name="map" size={18} color={C.forest} />
+                <View style={{ flex: 1, marginLeft: 8 }}>
+                  <T bold numberOfLines={1} style={{ fontSize: 11.5 }}>{selectedPartner.name} ({selectedPartner.role})</T>
+                  <T numberOfLines={1} style={{ fontSize: 10.5, color: C.mute }}>{selectedPartner.area} · {selectedPartner.stats}</T>
+                </View>
+              </View>
             ) : null}
 
+            {/* Lộ trình riêng của tài khoản đang đăng nhập (chỉ vẽ ở chế độ 'my') */}
             {visibleTrucks.map((trK) => {
               const r = activeRoutes.find((x) => x.id === trK.routeId); if (!r) return null;
               const prog = (trK.start + tick * trK.speed) % 1;
@@ -1225,19 +1340,35 @@ export default function App() {
               );
             })}
 
+            {/* Pin cơ sở */}
             {visibleFacs.map((f) => {
               const p = project(f.lat, f.lng);
-              const isFrom = focusedRoute && focusedRoute.from === f.id;
-              const isTo = focusedRoute && focusedRoute.to === f.id;
+              const isMine = f.id === myOrgId;
+              const isFrom = mapMode === 'my' && focusedRoute && focusedRoute.from === f.id;
+              const isTo = mapMode === 'my' && focusedRoute && focusedRoute.to === f.id;
+              const isPick = mapMode === 'find' && selectedPartner && selectedPartner.id === f.id;
               return (
-                <Pressable key={f.id} onPress={() => setSelectedMapItem({ type: 'fac', data: f })} style={{ position: 'absolute', left: p.x - 48, top: p.y - 17, width: 96, alignItems: 'center', zIndex: isFrom || isTo ? 20 : 10 }}>
-                  {isFrom || isTo ? <View style={{ backgroundColor: isFrom ? C.forest : C.blue, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1, marginBottom: 2 }}><T bold style={{ fontSize: 8.5, color: '#fff' }}>{isFrom ? 'Lấy hàng' : 'Giao đến'}</T></View> : null}
-                  <View style={[st.mapPin, { backgroundColor: f.color, borderColor: '#fff', borderWidth: 2 }]}><T h style={{ fontSize: 10.5, color: '#fff' }}>{f.id}</T></View>
-                  <View style={{ backgroundColor: 'rgba(252,251,246,0.95)', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1, marginTop: 2, borderWidth: 0.6, borderColor: C.line }}><T bold numberOfLines={1} style={{ fontSize: 9 }}>{f.name}</T></View>
+                <Pressable key={f.id} onPress={() => setSelectedMapItem({ type: 'fac', data: f })} style={{ position: 'absolute', left: p.x - 50, top: p.y - 17, width: 100, alignItems: 'center', zIndex: isMine || isPick || isFrom || isTo ? 25 : 10 }}>
+                  {isMine ? (
+                    <View style={{ backgroundColor: C.ink, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1, marginBottom: 2 }}>
+                      <T bold style={{ fontSize: 8.5, color: '#fff' }}>Cơ sở của bạn</T>
+                    </View>
+                  ) : isFrom || isTo ? (
+                    <View style={{ backgroundColor: isFrom ? C.forest : C.blue, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1, marginBottom: 2 }}>
+                      <T bold style={{ fontSize: 8.5, color: '#fff' }}>{isFrom ? 'Lấy hàng' : 'Giao đến'}</T>
+                    </View>
+                  ) : null}
+                  <View style={[st.mapPin, { backgroundColor: f.color, borderColor: isPick ? C.ink : '#fff', borderWidth: isPick ? 3 : 2 }]}>
+                    <T h style={{ fontSize: 10.5, color: '#fff' }}>{f.id}</T>
+                  </View>
+                  <View style={{ backgroundColor: 'rgba(252,251,246,0.95)', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1, marginTop: 2, borderWidth: 0.6, borderColor: C.line }}>
+                    <T bold numberOfLines={1} style={{ fontSize: 9 }}>{f.name}</T>
+                  </View>
                 </Pressable>
               );
             })}
 
+            {/* Xe đang chạy (chỉ hiện xe của đúng cơ sở đang đăng nhập) */}
             {visibleTrucks.map((trK) => {
               const r = activeRoutes.find((x) => x.id === trK.routeId); if (!r) return null;
               const prog = (trK.start + tick * trK.speed) % 1;
@@ -1265,58 +1396,81 @@ export default function App() {
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingHorizontal: 4 }}>
             <T style={{ fontSize: 11.5, color: C.mute }}>{satellite ? 'Ảnh vệ tinh' : 'Bản đồ đường'} · Zoom {mapZoom}</T>
             <View style={{ flexDirection: 'row', gap: 6 }}>
-              <Pressable onPress={() => setMoving((m) => !m)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5, color: C.forest }}>{moving ? 'Tạm dừng' : 'Tiếp tục'}</T></Pressable>
-              <Pressable onPress={() => Linking.openURL(getGMapDir(focusedRoute))} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>Chỉ đường ↗</T></Pressable>
+              {mapMode === 'my' ? (
+                <>
+                  <Pressable onPress={() => setMoving((m) => !m)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5, color: C.forest }}>{moving ? 'Tạm dừng' : 'Tiếp tục'}</T></Pressable>
+                  {focusedRoute ? <Pressable onPress={() => Linking.openURL(getGMapDir(focusedRoute))} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>Chỉ đường ↗</T></Pressable> : null}
+                </>
+              ) : selectedPartner && selectedPartner.id !== myOrgId ? (
+                <Pressable onPress={() => openPartnerDir(selectedPartner)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>Chỉ đường tới đối tác ↗</T></Pressable>
+              ) : null}
             </View>
           </View>
         </Card>
 
-        {focusedTruck ? (
-          <Card style={{ borderColor: C.forest }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><SketchIcon name="truck" size={20} color={C.forest} /><T h style={{ fontSize: 15 }}>{focusedTruck.id} · {focusedTruck.plate}</T></View>
-              <Tag label={focusedTruck.order} tone="gold" />
-            </View>
-            <T style={{ fontSize: 12.5, color: C.mute, marginTop: 4 }}>{focusedTruck.cargo} · Tài xế {focusedTruck.driver}</T>
-            <T style={{ fontSize: 11.5, color: C.forest, marginTop: 2 }}>Tuyến đường: {focusedRoute.via} ({focusedRoute.distance})</T>
-            <View style={st.progressTrack}><View style={[st.progressFill, { width: `${Math.round(focusedProg * 100)}%` }]} /></View>
-            <View style={{ marginTop: 4, gap: 6 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.forest, marginRight: 8 }} /><T style={{ fontSize: 12 }}><T bold style={{ fontSize: 12 }}>Đã lấy hàng: </T>{focusedFrom.name} ({focusedFrom.id})</T></View>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.forest }}><T bold style={{ fontSize: 12, color: C.forest }}>Đang chạy ({Math.round(focusedProg * 100)}%): </T>{focusedRoute.via}</T></View>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.line, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.mute }}><T bold style={{ fontSize: 12, color: C.ink }}>Dự kiến đến ({focusedTruck.eta}): </T>{focusedTo.name} ({focusedTo.id})</T></View>
-            </View>
-          </Card>
-        ) : null}
-
-        <Card>
-          <T h style={{ fontSize: 14, marginBottom: 6 }}>Xe đang chạy của bên {mapScopeRole} ({visibleTrucks.length})</T>
-          {visibleTrucks.map((trK) => {
-            const r = MAP_ROUTES.find((x) => x.id === trK.routeId);
-            const prog = Math.round(((trK.start + tick * trK.speed) % 1) * 100);
-            const active = focusedTruck && focusedTruck.id === trK.id;
-            return (
-              <Pressable key={trK.id} onPress={() => setSelectedMapItem({ type: 'truck', data: trK })} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: active ? '#EDF3E4' : 'transparent', borderRadius: 6 }}>
-                <SketchIcon name="truck" size={20} color={active ? C.forest : C.ink} />
-                <View style={{ flex: 1, marginLeft: 10 }}>
-                  <T bold style={{ fontSize: 13 }}>{trK.id} ({trK.plate}) · {r?.from} → {r?.to}</T>
-                  <T style={{ fontSize: 11.5, color: C.mute }}>{r?.via}</T>
-                  <T style={{ fontSize: 11, color: C.forest }}>{trK.cargo} · Dự kiến {trK.eta}</T>
+        {/* Nội dung bên dưới map tuỳ theo chế độ */}
+        {mapMode === 'my' ? (
+          <>
+            {focusedTruck && focusedFrom && focusedTo ? (
+              <Card style={{ borderColor: C.forest }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><SketchIcon name="truck" size={20} color={C.forest} /><T h style={{ fontSize: 15 }}>{focusedTruck.id} · {focusedTruck.plate}</T></View>
+                  <Tag label={focusedTruck.order} tone="gold" />
                 </View>
-                <Tag label={`${prog}%`} tone={active ? 'gold' : 'green'} />
-              </Pressable>
-            );
-          })}
-        </Card>
+                <T style={{ fontSize: 12.5, color: C.mute, marginTop: 4 }}>{focusedTruck.cargo} · Tài xế {focusedTruck.driver}</T>
+                <T style={{ fontSize: 11.5, color: C.forest, marginTop: 2 }}>Tuyến đường: {focusedRoute.via} ({focusedRoute.distance})</T>
+                <View style={st.progressTrack}><View style={[st.progressFill, { width: `${Math.round(focusedProg * 100)}%` }]} /></View>
+                <View style={{ marginTop: 4, gap: 6 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.forest, marginRight: 8 }} /><T style={{ fontSize: 12 }}><T bold style={{ fontSize: 12 }}>Đã lấy hàng: </T>{focusedFrom.name} ({focusedFrom.id})</T></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.forest }}><T bold style={{ fontSize: 12, color: C.forest }}>Đang chạy ({Math.round(focusedProg * 100)}%): </T>{focusedRoute.via}</T></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.line, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.mute }}><T bold style={{ fontSize: 12, color: C.ink }}>Dự kiến đến ({focusedTruck.eta}): </T>{focusedTo.name} ({focusedTo.id})</T></View>
+                </View>
+              </Card>
+            ) : null}
 
-        <Card>
-          <T h style={{ fontSize: 14, marginBottom: 6 }}>Cơ sở trên Map {mapScopeRole} ({visibleFacs.length})</T>
-          {visibleFacs.map((f) => (
-            <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: f.color, alignItems: 'center', justifyContent: 'center', marginRight: 10 }}><T bold style={{ fontSize: 10.5, color: '#fff' }}>{f.id}</T></View>
-              <View style={{ flex: 1 }}><T bold style={{ fontSize: 12.5 }}>{f.name} · {f.area}</T><T style={{ fontSize: 11.5, color: C.mute }}>{f.stats}</T></View>
-            </View>
-          ))}
-        </Card>
+            <Card>
+              <T h style={{ fontSize: 14, marginBottom: 6 }}>Các chuyến xe của {myOrg.name} ({visibleTrucks.length})</T>
+              {visibleTrucks.map((trK) => {
+                const r = MAP_ROUTES.find((x) => x.id === trK.routeId);
+                const prog = Math.round(((trK.start + tick * trK.speed) % 1) * 100);
+                const active = focusedTruck && focusedTruck.id === trK.id;
+                return (
+                  <Pressable key={trK.id} onPress={() => setSelectedMapItem({ type: 'truck', data: trK })} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: active ? '#EDF3E4' : 'transparent', borderRadius: 6 }}>
+                    <SketchIcon name="truck" size={20} color={active ? C.forest : C.ink} />
+                    <View style={{ flex: 1, marginLeft: 10 }}>
+                      <T bold style={{ fontSize: 13 }}>{trK.id} ({trK.plate}) · {r?.from} → {r?.to}</T>
+                      <T style={{ fontSize: 11.5, color: C.mute }}>{r?.via}</T>
+                      <T style={{ fontSize: 11, color: C.forest }}>{trK.cargo} · Dự kiến {trK.eta}</T>
+                    </View>
+                    <Tag label={`${prog}%`} tone={active ? 'gold' : 'green'} />
+                  </Pressable>
+                );
+              })}
+            </Card>
+          </>
+        ) : (
+          <Card>
+            <T h style={{ fontSize: 14, marginBottom: 6 }}>Địa điểm đối tác có thể kết nối ({visibleFacs.filter((f) => f.id !== myOrgId).length})</T>
+            {visibleFacs.filter((f) => f.id !== myOrgId).map((f) => {
+              const active = selectedPartner && selectedPartner.id === f.id;
+              return (
+                <Pressable key={f.id} onPress={() => setSelectedMapItem({ type: 'fac', data: f })} style={{ paddingVertical: 9, paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: active ? '#EDF3E4' : 'transparent', borderRadius: 6 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: f.color, alignItems: 'center', justifyContent: 'center', marginRight: 10 }}><T bold style={{ fontSize: 10.5, color: '#fff' }}>{f.id}</T></View>
+                    <View style={{ flex: 1 }}>
+                      <T bold style={{ fontSize: 13 }}>{f.name} · {tr.roles[f.role]}</T>
+                      <T style={{ fontSize: 11.5, color: C.mute }}>{f.area} · {f.stats}</T>
+                    </View>
+                  </View>
+                  <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, paddingLeft: 38 }}>
+                    <Btn alt title="Chỉ đường ↗" onPress={() => openPartnerDir(f)} style={{ minHeight: 34, paddingVertical: 5, paddingHorizontal: 11 }} />
+                    <Btn title="Nhắn tin kết nối" onPress={() => go('chat', 'chat')} style={{ minHeight: 34, paddingVertical: 5, paddingHorizontal: 12 }} />
+                  </View>
+                </Pressable>
+              );
+            })}
+          </Card>
+        )}
         <DemoFootnote text={tr.vnOnlyNote} />
       </View>
     );
@@ -1414,6 +1568,7 @@ export default function App() {
           {(screens[view] || renderAuth)()}
         </ScrollView>
 
+        {/* Modal chọn ngôn ngữ (ưu tiên Tiếng Việt → English → các tiếng khác, có lá cờ) */}
         <Modal visible={langOpen} transparent animationType="fade" onRequestClose={() => setLangOpen(false)}>
           <Pressable onPress={() => setLangOpen(false)} style={st.modalBg}>
             <Pressable onPress={(e) => e.stopPropagation()} style={st.modalCard}>
@@ -1500,6 +1655,8 @@ const st = StyleSheet.create({
   segItem: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 7 },
   switchRow: { flexDirection: 'row', alignItems: 'center' },
   loopCanvas: { width: 320, height: 260, position: 'relative' },
+  loopRing: { position: 'absolute', left: 52, top: 22, width: 216, height: 216, borderRadius: 108, borderWidth: 1.5, borderColor: C.line, borderStyle: 'dashed', backgroundColor: C.bg },
+  loopCenter: { position: 'absolute', left: 108, top: 104, width: 104, alignItems: 'center' },
   loopNode: { position: 'absolute', width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
   mapPin: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   truckDot: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.forest, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
