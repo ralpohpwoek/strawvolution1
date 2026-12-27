@@ -34,7 +34,7 @@ const F = {
 };
 
 const fmt = (n) => { try { return Number(n).toLocaleString('vi-VN'); } catch { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); } };
-const fmtQty = (kg) => (kg >= 1000 ? `${kg / 1000} tấn` : `${kg} kg`);
+const fmtQty = (kg, tonUnit = 'tấn') => (kg >= 1000 ? `${kg / 1000} ${tonUnit}` : `${kg} kg`);
 
 // ---------- ĐA NGÔN NGỮ (ƯU TIÊN: TIẾNG VIỆT → ENGLISH → CÁC TIẾNG KHÁC, CÓ LÁ CỜ) ----------
 const LANGS = [
@@ -48,11 +48,17 @@ const LANGS = [
 
 const I18N = {
   vi: {
-    langTitle: 'Chọn ngôn ngữ',
+    langTitle: 'Chọn ngôn ngữ', defaultPriority: 'Ưu tiên mặc định',
     login: 'Đăng nhập', register: 'Đăng ký', logout: 'Đăng xuất',
     phoneOrEmail: 'Số điện thoại hoặc Email', password: 'Mật khẩu', fullName: 'Họ và tên',
+    namePh: 'VD: Trần Minh Tâm', passPh: 'Tối thiểu 4 ký tự',
     pickRole: 'Chọn vai trò của bạn', loginBtn: 'Đăng nhập', registerBtn: 'Tạo tài khoản',
     quickDemo: 'Vào dùng thử nhanh (không cần mật khẩu)',
+    authFoot: 'Tài khoản mẫu: demo@strawvolution.vn / 123456 · Bước 2 sẽ nối Supabase Auth.',
+    errEmptyAuth: 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.',
+    errBadAuth: 'Sai thông tin (thử demo@strawvolution.vn / 123456 hoặc đăng ký mới).',
+    errReg: 'Nhập tên, SĐT/Email và mật khẩu từ 4 ký tự.',
+    welcome: 'Chào', regOk: 'Đăng ký thành công · Vai trò', guestName: 'Khách dùng thử', loggedOut: 'Đã đăng xuất',
     switchRole: 'Đổi bên', roleQuestion: 'Bạn tham gia với vai trò nào?',
     continueRole: 'Tiếp tục với vai trò', viewLoop: 'Xem sơ đồ tuần hoàn A–B–C–D',
     searchPh: 'Tìm bã mía ẩm, khô, lên men, khu vực…',
@@ -61,19 +67,97 @@ const I18N = {
     tabHome: 'Trang chủ', tabOrders: 'Giao dịch', tabMap: 'Bản đồ', tabChat: 'Chat', tabStats: 'Thống kê',
     newNearYou: 'Mới đăng gần bạn', seeMore: 'Xem thêm ›',
     refPriceNote: 'Giá tham khảo bán lẻ (đ/kg) · Lấy số lượng lớn thường mềm hơn.',
+    marketSub: 'Giá tham khảo bán lẻ (đ/kg)',
     viewMapTruck: 'Xem bản đồ xe ›', marketTitle: 'Sàn bã mía', ordersTitle: 'Giao dịch của tôi',
     chatTitle: 'Trao đổi đối tác', mapTitle: 'Bản đồ giao hàng', esgTitle: 'Báo cáo ESG', statsTitle: 'Thống kê',
-    loopTitle: 'Chuỗi tuần hoàn A–B–C–D', placeOrder: 'Đặt hàng', chatNow: 'Chat',
+    loopTitle: 'Chuỗi tuần hoàn A–B–C–D', loopSub: 'Chạm A, B, C, D để xem chi tiết',
+    loopHomeSub: 'Nhánh linh hoạt B→A, A⇄D, B→D và C→A',
+    loopToggleTitle: 'Bật / tắt các nhánh linh hoạt',
+    bBA: 'B → A · Trả sợi/bã về nông dân', bBADesc: 'Hoàn trả bã mía ủ phân, giữ ẩm gốc mía.',
+    bAD: 'A ⇄ D · Bán thẳng & hoàn trả hữu cơ', bADDesc: 'D mua trực tiếp từ A và trả vỏ bã mía về lại A.',
+    bBD: 'B → D · Giao thẳng tới người tiêu dùng', bBDDesc: 'Điểm bán/thu mua cung cấp trực tiếp cho D.',
+    bCA: 'C → A · Nhà sản xuất trả phụ phẩm về A', bCADesc: 'Phụ phẩm chế biến quay vòng về nông trại A.',
+    outputLbl: 'Đầu ra: ', inputLbl: 'Đầu vào: ', sampleLbl: 'mẫu',
+    placeOrder: 'Đặt hàng', chatNow: 'Chat', viewLot: 'Xem lô',
+    readyStock: 'Sẵn', leftStock: 'Còn', tonUnit: 'tấn', curUnit: 'đ/kg', curShort: 'đ',
+    sellNote: 'Lưu tạm để dùng thử (Bước 2 sẽ nối Supabase).',
+    volTonsLbl: 'Sản lượng (tấn)', locLbl: 'Tỉnh / Khu vực',
+    demoPostSub: 'Tin đăng thử · Demo data', yourListing: 'Tin của bạn', postOk: 'Đã đăng tin mẫu vào sàn',
+    coaTitle: 'Phiếu kiểm định chất lượng', stdLbl: 'Chuẩn', pickQty: 'Chọn khối lượng',
+    estLbl: 'Tạm tính', refLbl: 'Giá tham khảo',
+    orderPrefix: 'Đơn', ordersCount: 'đơn hàng',
+    steps: ['Đặt hàng', 'Xác nhận', 'Vận chuyển', 'Hoàn thành'],
+    orderFilters: { all: 'Tất cả', processing: 'Đang xử lý', shipping: 'Đang vận chuyển', done: 'Hoàn thành' },
+    advanceStep: 'Cập nhật bước tiếp', orderCreated: 'Đã tạo đơn',
+    etaWait: 'Chờ đối tác xác nhận', etaConfirmed: 'Đối tác đã xác nhận', etaShipping: 'Xe đang giao hàng', etaDone: 'Đã giao thành công',
+    etaToday1430: 'Dự kiến giao 14:30 hôm nay', etaWaitLot: 'Đang chờ xác nhận lô hàng',
+    online: 'Đang hoạt động', offline: 'Ngoại tuyến', justNow: 'Vừa xong', yesterday: 'Hôm qua',
+    attachCoa: '{tr.attachCoa}', msgPh: 'Nhập tin nhắn…',
+    autoReply: 'Ok bạn, bên mình kiểm tra kho rồi báo lại ngay nhé.', coaSent: 'Đã gửi phiếu kiểm định mẫu',
+    mapMyTab: 'Đơn của tôi', mapFindTab: '{tr.mapFindTab}',
+    mapMySub: 'xe của bạn', mapFindSub: 'đối tác quanh khu vực',
+    mapPrivNote: 'Bảo mật riêng tư · Chỉ hiện lộ trình của', mapPrivTail: 'ẩn tuyến của doanh nghiệp khác.',
+    mapFindNote: 'Chạm vào từng cơ sở trên bản đồ để xem vị trí và kết nối (không lộ lộ trình xe của bên khác).',
+    allMyOrders: 'Tất cả đơn của tôi', allPartners: 'Tất cả đối tác',
+    yourFac: 'Cơ sở của bạn', pickup: 'Lấy hàng', dropoff: 'Giao đến',
+    satView: 'Ảnh vệ tinh', roadView: 'Bản đồ đường', satShort: 'VT', roadShort: 'BĐ',
+    pause: 'Tạm dừng', resume: 'Tiếp tục', dirBtn: 'Chỉ đường ↗', dirPartner: 'Chỉ đường tới đối tác ↗',
+    driverLbl: 'Tài xế', routeLbl: 'Tuyến đường:', pickedUp: '{tr.pickedUp}', inTransit: 'Đang chạy',
+    etaArrive: 'Dự kiến đến', myTrucksTitle: 'Các chuyến xe của', etaShort: 'Dự kiến', today: 'hôm nay',
+    partnersTitle: 'Địa điểm đối tác có thể kết nối', connectChat: 'Nhắn tin kết nối',
+    esgSub: 'Tác động môi trường & cộng đồng',
+    esgReused: 'Bã mía tái sử dụng', esgCo2: 'CO₂e ước tính giảm', esgFarmers: 'Hộ nông dân tham gia', esgWater: 'Nước tiết kiệm',
+    esgScoreTitle: 'Điểm E / S / G (thang 100)', esgE: 'Môi trường', esgS: 'Xã hội', esgG: 'Quản trị',
+    esgTargetsTitle: 'Chỉ tiêu tuần hoàn',
+    esgT1: 'Bã mía không bị đốt bỏ', esgT2: 'Lô hàng có phiếu kiểm định', esgT3: 'Chuyến xe ghép tải tối ưu',
+    farmersUnit: 'hộ',
+    statsSub: 'Sản lượng & cơ cấu đối tác', statsTotal: 'Tổng bã mía giao dịch', statsOrders: 'Số đơn hoàn tất',
+    statsOrdersUnit: 'đơn', statsQoq: 'so với quý trước', statsMixTitle: 'Cơ cấu đối tác A–B–C–D',
+    statsMonthTitle: 'Sản lượng theo tháng (tấn)', monthPrefix: 'T',
     demoFoot: 'Dữ liệu mẫu (Demo data) · Giá hiển thị là giá tham khảo bán lẻ.',
     vnOnlyNote: 'Lộ trình mô phỏng theo quốc lộ & cao tốc (Demo data).',
+    mapHl: 'vi',
     roles: { A: 'Nông dân', B: 'Thương lái / Thu mua', C: 'Nhà sản xuất', D: 'Người tiêu dùng' },
+    roleInfo: {
+      A: { desc: 'Cung cấp mía và bã mía sau thu hoạch.', provides: 'Mía cây, bã mía ẩm cho B & bán thẳng cho D', receives: 'Sợi/phân hữu cơ hoàn trả từ B, C và D', conn: 'A ⇄ B · A ⇄ D · Nhận hoàn trả C → A', count: '142 hộ' },
+      B: { desc: 'Thu gom, phân loại, sơ chế và phân phối bã mía.', provides: 'Bã mía cho C · Giao thẳng cho D · Trả sợi về A', receives: 'Mía & bã mía tươi từ nông dân A', conn: 'A ⇄ B · Giao B → C & B → D', count: '38 đơn vị' },
+      C: { desc: 'Ép bã mía thành hộp, ly, giấy và vật liệu sinh học.', provides: 'Sản phẩm xanh cho D · Phụ phẩm hữu cơ trả về A', receives: 'Bã mía chuẩn hoá từ B', conn: 'Nhận B → C · Giao C → D · Hoàn trả C → A', count: '24 nhà máy' },
+      D: { desc: 'Mua sản phẩm xanh từ C, B, A và hoàn trả rác hữu cơ về A.', provides: 'Đơn đặt hàng & hoàn trả vỏ bã mía về A', receives: 'Sản phẩm từ C, B hoặc mua thẳng từ A', conn: 'Mua từ C, B, A · Hoàn trả D → A', count: '1.280+ KH' },
+    },
+    cats: { all: 'Tất cả', wet: 'Bã mía ẩm', dry: 'Bã mía khô', fermented: 'Bã mía lên men' },
+    itemSubs: { wet: 'Độ ẩm ~50% · Đóng kiện ép', dry: 'Độ ẩm 8–12% · Sấy sạch', fermented: 'Ủ vi sinh · Đóng bao 25 kg' },
+    qual: { moisture: 'Độ ẩm', ash: 'Tro', cellulose: 'Cellulose', lignin: 'Lignin' },
+    chatDemo: {
+      m1: 'Chào anh/chị, kho Tây Ninh đang sẵn khoảng 50 tấn bã mía khô, độ ẩm ~10%. Bên mình cần lấy lô nào?',
+      m2: 'Bên em lấy thử 500 kg trước nhé, gửi giúp em phiếu kiểm định lô này.',
+      m3: 'Vụ này dư tầm 80 tấn bã mía ẩm, xe vào lấy thẳng tại bãi ruộng được nhé.',
+      m4: 'Xưởng đang cần nguồn bã khô ổn định khoảng 100 tấn/tháng cho chuyền ép khay.',
+    },
+    facStats: {
+      A1: '80 tấn bã mía ẩm sẵn sàng', A2: '45 tấn bã mía tươi sẵn sàng',
+      B1: '150 tấn tồn kho · 3 xe trực', B2: '90 tấn bã mía khô · 2 xe trực',
+      C1: 'Công suất 45 tấn/tuần', C2: 'Công suất 30 tấn/tuần',
+      D1: '28 cửa hàng xanh nhận giao', D2: '15 điểm bán lẻ xanh',
+    },
+    cargo: {
+      wet25: 'Bã mía ẩm · 25 tấn', fresh18: 'Bã mía tươi · 18 tấn', dry30: 'Bã mía khô · 30 tấn',
+      dry22: 'Bã mía khô · 22 tấn', cups12: 'Hộp/ly bã mía · 12 tấn', trays9: 'Khay sinh học · 9 tấn',
+      retBA: 'Trả sợi B→A · 10 tấn', dirAD: 'Bán thẳng A→D · 5 tấn', retDA: 'Hoàn trả D→A · 4 tấn',
+      dirBD: 'Giao thẳng B→D · 8 tấn', retCA: 'Trả phụ phẩm C→A · 11 tấn',
+    },
   },
   en: {
-    langTitle: 'Select Language',
+    langTitle: 'Select Language', defaultPriority: 'Default priority',
     login: 'Sign In', register: 'Sign Up', logout: 'Sign Out',
     phoneOrEmail: 'Phone number or Email', password: 'Password', fullName: 'Full name',
+    namePh: 'e.g. Alex Tran', passPh: 'At least 4 characters',
     pickRole: 'Choose your role', loginBtn: 'Sign In', registerBtn: 'Create Account',
     quickDemo: 'Quick Demo Access (no password)',
+    authFoot: 'Demo account: demo@strawvolution.vn / 123456 · Step 2 connects Supabase Auth.',
+    errEmptyAuth: 'Please enter both account and password.',
+    errBadAuth: 'Invalid credentials (try demo@strawvolution.vn / 123456 or sign up).',
+    errReg: 'Enter name, phone/email, and password (min 4 chars).',
+    welcome: 'Welcome', regOk: 'Registered · Role', guestName: 'Demo Guest', loggedOut: 'Signed out',
     switchRole: 'Role', roleQuestion: 'Which role describes you?',
     continueRole: 'Continue as Role', viewLoop: 'View Circular Loop A–B–C–D',
     searchPh: 'Search wet, dry, fermented bagasse, province…',
@@ -82,19 +166,97 @@ const I18N = {
     tabHome: 'Home', tabOrders: 'Orders', tabMap: 'Map', tabChat: 'Chat', tabStats: 'Stats',
     newNearYou: 'Recent Listings', seeMore: 'See all ›',
     refPriceNote: 'Retail reference price (VND/kg) · Bulk orders are usually lower.',
+    marketSub: 'Retail reference price (VND/kg)',
     viewMapTruck: 'Track truck ›', marketTitle: 'Marketplace', ordersTitle: 'My Orders',
     chatTitle: 'Partner Chat', mapTitle: 'Delivery Map', esgTitle: 'ESG Report', statsTitle: 'Statistics',
-    loopTitle: 'Circular Loop A–B–C–D', placeOrder: 'Place Order', chatNow: 'Chat',
+    loopTitle: 'Circular Loop A–B–C–D', loopSub: 'Tap A, B, C, or D for details',
+    loopHomeSub: 'Flexible branches B→A, A⇄D, B→D & C→A',
+    loopToggleTitle: 'Toggle flexible branches',
+    bBA: 'B → A · Return fiber to farmers', bBADesc: 'Return bagasse compost & mulch to sugarcane fields.',
+    bAD: 'A ⇄ D · Direct sales & organic return', bADDesc: 'Consumers buy directly from A and return organic waste.',
+    bBD: 'B → D · Direct delivery to consumers', bBDDesc: 'Vendors & stations supply directly to consumers.',
+    bCA: 'C → A · Return byproducts to farmers', bCADesc: 'Manufacturing byproducts loop back to farms.',
+    outputLbl: 'Outputs: ', inputLbl: 'Inputs: ', sampleLbl: 'demo',
+    placeOrder: 'Place Order', chatNow: 'Chat', viewLot: 'View Lot',
+    readyStock: 'Stock', leftStock: 'Left', tonUnit: 'tons', curUnit: 'VND/kg', curShort: 'VND',
+    sellNote: 'Saved locally for demo (Step 2 connects Supabase).',
+    volTonsLbl: 'Quantity (tons)', locLbl: 'Province / Area',
+    demoPostSub: 'Sample listing · Demo data', yourListing: 'Your listing', postOk: 'Demo listing published',
+    coaTitle: 'Quality Inspection (COA)', stdLbl: 'Spec', pickQty: 'Select Quantity',
+    estLbl: 'Estimate', refLbl: 'Reference price',
+    orderPrefix: 'Order', ordersCount: 'orders',
+    steps: ['Ordered', 'Confirmed', 'Shipping', 'Completed'],
+    orderFilters: { all: 'All', processing: 'Processing', shipping: 'Shipping', done: 'Completed' },
+    advanceStep: 'Advance next step', orderCreated: 'Order created',
+    etaWait: 'Awaiting partner confirmation', etaConfirmed: 'Confirmed by partner', etaShipping: 'Truck in transit', etaDone: 'Delivered successfully',
+    etaToday1430: 'ETA 14:30 today', etaWaitLot: 'Awaiting lot confirmation',
+    online: 'Online', offline: 'Offline', justNow: 'Just now', yesterday: 'Yesterday',
+    attachCoa: 'Attach sample COA certificate (PDF)', msgPh: 'Type a message…',
+    autoReply: 'Got it! Checking our warehouse stock and will reply shortly.', coaSent: 'Sample COA certificate sent',
+    mapMyTab: 'My Orders', mapFindTab: 'Find Partners',
+    mapMySub: 'your trucks', mapFindSub: 'partners nearby',
+    mapPrivNote: 'Private view · Showing only routes of', mapPrivTail: 'other companies hidden.',
+    mapFindNote: 'Tap any facility on the map to view location and connect (other routes stay private).',
+    allMyOrders: 'All my orders', allPartners: 'All partners',
+    yourFac: 'Your facility', pickup: 'Pickup', dropoff: 'Drop-off',
+    satView: 'Satellite', roadView: 'Road Map', satShort: 'SAT', roadShort: 'MAP',
+    pause: 'Pause', resume: 'Resume', dirBtn: 'Directions ↗', dirPartner: 'Directions to partner ↗',
+    driverLbl: 'Driver', routeLbl: 'Route:', pickedUp: 'Picked up: ', inTransit: 'In transit',
+    etaArrive: 'Est. arrival', myTrucksTitle: 'Active trucks of', etaShort: 'ETA', today: 'today',
+    partnersTitle: 'Partners available to connect', connectChat: 'Connect & Chat',
+    esgSub: 'Environmental & community impact',
+    esgReused: 'Bagasse Reused', esgCo2: 'Est. CO₂e Reduced', esgFarmers: 'Participating Farms', esgWater: 'Water Saved',
+    esgScoreTitle: 'E / S / G Score (out of 100)', esgE: 'Environment', esgS: 'Social', esgG: 'Governance',
+    esgTargetsTitle: 'Circularity Metrics',
+    esgT1: 'Bagasse diverted from burning', esgT2: 'Lots with COA inspection', esgT3: 'Optimized consolidated loads',
+    farmersUnit: 'farms',
+    statsSub: 'Volume & partner breakdown', statsTotal: 'Total Bagasse Traded', statsOrders: 'Completed Orders',
+    statsOrdersUnit: 'orders', statsQoq: 'vs last quarter', statsMixTitle: 'A–B–C–D Partner Mix',
+    statsMonthTitle: 'Monthly Volume (tons)', monthPrefix: 'M',
     demoFoot: 'Demo data · Prices shown are retail reference ranges.',
     vnOnlyNote: 'Simulated road delivery routes along main highways (Demo data).',
+    mapHl: 'en',
     roles: { A: 'Farmers', B: 'Vendors / Collectors', C: 'Manufacturers', D: 'Consumers' },
+    roleInfo: {
+      A: { desc: 'Supply sugarcane and post-harvest bagasse.', provides: 'Sugarcane & wet bagasse to B; direct sales to D', receives: 'Returned fiber & compost from B, C, and D', conn: 'A ⇄ B · A ⇄ D · Receive C → A returns', count: '142 farms' },
+      B: { desc: 'Collect, sort, pre-process, and distribute bagasse.', provides: 'Bagasse to C · Direct to D · Return fiber to A', receives: 'Fresh cane & bagasse from farmers A', conn: 'A ⇄ B · Deliver B → C & B → D', count: '38 units' },
+      C: { desc: 'Mold bagasse into boxes, cups, paper & bio-materials.', provides: 'Green products to D · Organic byproducts to A', receives: 'Standardized bagasse from B', conn: 'Receive B → C · Ship C → D · Return C → A', count: '24 plants' },
+      D: { desc: 'Buy eco-products from C, B, A & return organic waste to A.', provides: 'Orders & organic shell returns to A', receives: 'Eco-products from C, B or direct from A', conn: 'Buy from C, B, A · Return D → A', count: '1,280+ users' },
+    },
+    cats: { all: 'All', wet: 'Wet Bagasse', dry: 'Dry Bagasse', fermented: 'Fermented Bagasse' },
+    itemSubs: { wet: 'Moisture ~50% · Pressed bales', dry: 'Moisture 8–12% · Kiln dried', fermented: 'Microbial cured · 25 kg bags' },
+    qual: { moisture: 'Moisture', ash: 'Ash', cellulose: 'Cellulose', lignin: 'Lignin' },
+    chatDemo: {
+      m1: 'Hi! Our Tay Ninh depot has ~50 tons of dry bagasse ready (~10% moisture). Which lot do you need?',
+      m2: 'We would like a 500 kg trial first. Could you share the COA inspection report?',
+      m3: 'We have ~80 tons of wet bagasse this harvest; trucks can pick up directly at the field.',
+      m4: 'Our plant needs a steady 100 tons/month of dry bagasse for our tray molding line.',
+    },
+    facStats: {
+      A1: '80 tons wet bagasse ready', A2: '45 tons fresh bagasse ready',
+      B1: '150 tons in stock · 3 trucks', B2: '90 tons dry bagasse · 2 trucks',
+      C1: 'Capacity 45 tons/week', C2: 'Capacity 30 tons/week',
+      D1: '28 green stores receiving', D2: '15 eco-retail outlets',
+    },
+    cargo: {
+      wet25: 'Wet bagasse · 25 tons', fresh18: 'Fresh bagasse · 18 tons', dry30: 'Dry bagasse · 30 tons',
+      dry22: 'Dry bagasse · 22 tons', cups12: 'Bagasse cups/boxes · 12 tons', trays9: 'Bio trays · 9 tons',
+      retBA: 'Fiber return B→A · 10 tons', dirAD: 'Direct sale A→D · 5 tons', retDA: 'Organic return D→A · 4 tons',
+      dirBD: 'Direct ship B→D · 8 tons', retCA: 'Byproduct return C→A · 11 tons',
+    },
   },
   ja: {
-    langTitle: '言語を選択',
+    langTitle: '言語を選択', defaultPriority: 'デフォルト優先',
     login: 'ログイン', register: '新規登録', logout: 'ログアウト',
     phoneOrEmail: '電話番号またはメール', password: 'パスワード', fullName: '氏名',
+    namePh: '例：山田 太郎', passPh: '4文字以上',
     pickRole: '役割を選択', loginBtn: 'ログイン', registerBtn: 'アカウント作成',
     quickDemo: 'デモをすぐに試す',
+    authFoot: 'デモアカウント: demo@strawvolution.vn / 123456 · ステップ2でSupabase接続',
+    errEmptyAuth: 'アカウントとパスワードを入力してください。',
+    errBadAuth: '認証エラー（demo@strawvolution.vn / 123456 をお試しください）。',
+    errReg: '氏名、連絡先、4文字以上のパスワードを入力してください。',
+    welcome: 'ようこそ', regOk: '登録完了 · 役割', guestName: 'デモゲスト', loggedOut: 'ログアウトしました',
     switchRole: '役割', roleQuestion: 'あなたの役割を選んでください',
     continueRole: 'この役割で続ける', viewLoop: '循環モデル A–B–C–D を見る',
     searchPh: 'バガス（湿・乾・発酵）、地域を検索…',
@@ -103,19 +265,97 @@ const I18N = {
     tabHome: 'ホーム', tabOrders: '取引', tabMap: 'マップ', tabChat: 'チャット', tabStats: '統計',
     newNearYou: '新着出品', seeMore: 'すべて見る ›',
     refPriceNote: '参考小売価格（VND/kg）・大量購入は割安になります。',
+    marketSub: '参考小売価格（VND/kg）',
     viewMapTruck: 'トラックを見る ›', marketTitle: 'マーケット', ordersTitle: '注文履歴',
     chatTitle: 'パートナーチャット', mapTitle: '配送マップ', esgTitle: 'ESGレポート', statsTitle: '統計',
-    loopTitle: '循環モデル A–B–C–D', placeOrder: '注文する', chatNow: 'チャット',
+    loopTitle: '循環モデル A–B–C–D', loopSub: 'A・B・C・Dをタップして詳細を見る',
+    loopHomeSub: '柔軟ルート B→A, A⇄D, B→D, C→A',
+    loopToggleTitle: '柔軟ルートのオン／オフ',
+    bBA: 'B → A · 農家へ繊維を返還', bBADesc: '堆肥・マルチ用にバガスを農地へ戻します。',
+    bAD: 'A ⇄ D · 直接販売と有機返還', bADDesc: '消費者がAから直接購入し、有機残渣を返還。',
+    bBD: 'B → D · 消費者へ直接配送', bBDDesc: '集荷拠点から消費者へ直接供給します。',
+    bCA: 'C → A · 副産物を農家へ還元', bCADesc: '製造工程の副産物を農園へ循環させます。',
+    outputLbl: '供給: ', inputLbl: '受入: ', sampleLbl: 'デモ',
+    placeOrder: '注文する', chatNow: 'チャット', viewLot: '詳細を見る',
+    readyStock: '在庫', leftStock: '残り', tonUnit: 'トン', curUnit: 'VND/kg', curShort: 'VND',
+    sellNote: 'デモ用に一時保存されます（ステップ2でSupabase連携）。',
+    volTonsLbl: '数量（トン）', locLbl: '地域／省',
+    demoPostSub: 'デモ出品 · サンプルデータ', yourListing: 'あなたの出品', postOk: 'デモ出品を公開しました',
+    coaTitle: '品質検査証明書 (COA)', stdLbl: '基準', pickQty: '数量を選択',
+    estLbl: '概算', refLbl: '参考価格',
+    orderPrefix: '注文', ordersCount: '件の注文',
+    steps: ['注文済', '確認済', '配送中', '完了'],
+    orderFilters: { all: 'すべて', processing: '処理中', shipping: '配送中', done: '完了' },
+    advanceStep: '次のステップへ進める', orderCreated: '注文を作成しました',
+    etaWait: 'パートナー確認待ち', etaConfirmed: 'パートナー確認済み', etaShipping: 'トラック配送中', etaDone: '配送完了',
+    etaToday1430: '本日14:30到着予定', etaWaitLot: 'ロット確認待ち',
+    online: 'オンライン', offline: 'オフライン', justNow: 'たった今', yesterday: '昨日',
+    attachCoa: 'サンプルCOA証明書を添付 (PDF)', msgPh: 'メッセージを入力…',
+    autoReply: '承知しました。倉庫在庫を確認してすぐにご連絡します。', coaSent: 'サンプルCOAを送信しました',
+    mapMyTab: '自分の注文', mapFindTab: 'パートナー検索',
+    mapMySub: '台の配送車', mapFindSub: '件の周辺パートナー',
+    mapPrivNote: 'プライバシー保護 · 表示中:', mapPrivTail: '他社のルートは非表示です。',
+    mapFindNote: '施設をタップして位置確認・連絡できます（他社の配送ルートは非公開）。',
+    allMyOrders: 'すべての注文', allPartners: '全パートナー',
+    yourFac: '自社拠点', pickup: '集荷', dropoff: '配送先',
+    satView: '衛星写真', roadView: '道路地図', satShort: '衛星', roadShort: '地図',
+    pause: '一時停止', resume: '再開', dirBtn: 'ルート案内 ↗', dirPartner: 'パートナーへの経路 ↗',
+    driverLbl: '運転手', routeLbl: 'ルート:', pickedUp: '集荷済: ', inTransit: '走行中',
+    etaArrive: '到着予定', myTrucksTitle: '稼働中のトラック:', etaShort: '予定', today: '本日',
+    partnersTitle: '接続可能なパートナー拠点', connectChat: 'チャットで連絡',
+    esgSub: '環境・地域社会へのインパクト',
+    esgReused: 'バガス再利用量', esgCo2: 'CO₂e削減推計', esgFarmers: '参加農家数', esgWater: '節水量',
+    esgScoreTitle: 'E / S / G スコア（100点満点）', esgE: '環境', esgS: '社会', esgG: 'ガバナンス',
+    esgTargetsTitle: '循環指標',
+    esgT1: '焼却回避されたバガス', esgT2: 'COA検査済みロット', esgT3: '最適積載の配送便',
+    farmersUnit: '軒',
+    statsSub: '取引量・パートナー構成', statsTotal: '総バガス取引量', statsOrders: '完了注文数',
+    statsOrdersUnit: '件', statsQoq: '前四半期比', statsMixTitle: 'A–B–C–D パートナー構成',
+    statsMonthTitle: '月別取引量（トン）', monthPrefix: '月',
     demoFoot: 'デモデータ · 表示価格は参考小売価格です。',
     vnOnlyNote: '主要道路沿いの配送ルート（デモデータ）。',
+    mapHl: 'ja',
     roles: { A: '農家', B: '集荷・業者', C: '製造工場', D: '消費者' },
+    roleInfo: {
+      A: { desc: '収穫後のサトウキビとバガスを供給。', provides: 'Bへ湿潤バガス供給・Dへ直販', receives: 'B・C・Dからの繊維・堆肥返還', conn: 'A ⇄ B · A ⇄ D · C → A 還元', count: '142 軒' },
+      B: { desc: 'バガスの集荷・選別・前処理・配送。', provides: 'Cへ供給・Dへ直送・Aへ繊維返還', receives: '農家Aからの新鮮なバガス', conn: 'A ⇄ B · B → C & B → D', count: '38 拠点' },
+      C: { desc: 'バガスから容器・カップ・バイオ素材を製造。', provides: 'Dへエコ製品・Aへ有機副産物', receives: 'Bからの規格化バガス', conn: 'B → C 受入 · C → D 出荷 · C → A 還元', count: '24 工場' },
+      D: { desc: 'エコ製品を購入し有機ごみをAへ返還。', provides: '注文および有機残渣の返還', receives: 'C・B・Aからのエコ製品', conn: 'C・B・Aから購入 · D → A 返還', count: '1,280+ 名' },
+    },
+    cats: { all: 'すべて', wet: '湿潤バガス', dry: '乾燥バガス', fermented: '発酵バガス' },
+    itemSubs: { wet: '水分約50% · 圧縮ベール', dry: '水分8–12% · 乾燥済み', fermented: '微生物発酵 · 25kg袋' },
+    qual: { moisture: '水分', ash: '灰分', cellulose: 'セルロース', lignin: 'リグニン' },
+    chatDemo: {
+      m1: 'こんにちは。タイニン倉庫に乾燥バガス約50トン（水分約10%）の在庫があります。どのロットをご希望ですか？',
+      m2: 'まず500kgを試購入したいです。品質検査証明書(COA)を送っていただけますか？',
+      m3: '今期は湿潤バガス約80トンの余剰があります。農場で直接積み込み可能です。',
+      m4: 'トレイ成形ライン用に月100トンの乾燥バガスを安定調達したいです。',
+    },
+    facStats: {
+      A1: '湿潤バガス80トン出荷可能', A2: '新鮮バガス45トン出荷可能',
+      B1: '在庫150トン · 待機トラック3台', B2: '乾燥バガス90トン · 待機2台',
+      C1: '生産能力 45トン/週', C2: '生産能力 30トン/週',
+      D1: 'エコ店舗28店へ納品', D2: 'エコ小売15拠点',
+    },
+    cargo: {
+      wet25: '湿潤バガス · 25トン', fresh18: '新鮮バガス · 18トン', dry30: '乾燥バガス · 30トン',
+      dry22: '乾燥バガス · 22トン', cups12: 'バガス容器 · 12トン', trays9: 'バイオトレイ · 9トン',
+      retBA: '繊維返還 B→A · 10トン', dirAD: '直販 A→D · 5トン', retDA: '有機返還 D→A · 4トン',
+      dirBD: '直送 B→D · 8トン', retCA: '副産物還元 C→A · 11トン',
+    },
   },
   ko: {
-    langTitle: '언어 선택',
+    langTitle: '언어 선택', defaultPriority: '기본 우선',
     login: '로그인', register: '회원가입', logout: '로그아웃',
     phoneOrEmail: '전화번호 또는 이메일', password: '비밀번호', fullName: '이름',
+    namePh: '예: 김민수', passPh: '최소 4자 이상',
     pickRole: '역할 선택', loginBtn: '로그인', registerBtn: '계정 만들기',
     quickDemo: '빠른 데모 체험',
+    authFoot: '데모 계정: demo@strawvolution.vn / 123456 · 2단계에서 Supabase 연동',
+    errEmptyAuth: '계정과 비밀번호를 모두 입력해 주세요.',
+    errBadAuth: '정보가 일치하지 않습니다 (demo@strawvolution.vn / 123456 사용 가능).',
+    errReg: '이름, 연락처 및 4자 이상 비밀번호를 입력하세요.',
+    welcome: '환영합니다', regOk: '가입 완료 · 역할', guestName: '데모 게스트', loggedOut: '로그아웃되었습니다',
     switchRole: '역할', roleQuestion: '어떤 역할로 참여하시나요?',
     continueRole: '역할로 계속하기', viewLoop: '순환 모델 A–B–C–D 보기',
     searchPh: '사탕수수 찌꺼기(습식/건식/발효), 지역 검색…',
@@ -124,19 +364,97 @@ const I18N = {
     tabHome: '홈', tabOrders: '거래', tabMap: '지도', tabChat: '채팅', tabStats: '통계',
     newNearYou: '최근 등록 매물', seeMore: '더보기 ›',
     refPriceNote: '참고 소매가(VND/kg) · 대량 구매 시 더 저렴합니다.',
+    marketSub: '참고 소매가 (VND/kg)',
     viewMapTruck: '배송 차량 보기 ›', marketTitle: '마켓플레이스', ordersTitle: '내 거래',
     chatTitle: '파트너 채팅', mapTitle: '배송 지도', esgTitle: 'ESG 리포트', statsTitle: '통계',
-    loopTitle: '순환 모델 A–B–C–D', placeOrder: '주문하기', chatNow: '채팅',
+    loopTitle: '순환 모델 A–B–C–D', loopSub: 'A, B, C, D를 눌러 세부 정보 보기',
+    loopHomeSub: '유연 경로 B→A, A⇄D, B→D, C→A',
+    loopToggleTitle: '유연 경로 켜기 / 끄기',
+    bBA: 'B → A · 농가로 섬유 반환', bBADesc: '퇴비 및 보습용 바가스를 농장에 반환합니다.',
+    bAD: 'A ⇄ D · 직거래 및 유기물 반환', bADDesc: '소비자가 A에서 직접 구매하고 유기 폐기물을 반환.',
+    bBD: 'B → D · 소비자에게 직접 배송', bBDDesc: '수집·유통사가 소비자에게 직접 공급합니다.',
+    bCA: 'C → A · 제조 부산물 농가 반환', bCADesc: '가공 부산물을 농장 A로 순환시킵니다.',
+    outputLbl: '공급: ', inputLbl: '수취: ', sampleLbl: '데모',
+    placeOrder: '주문하기', chatNow: '채팅', viewLot: '상세보기',
+    readyStock: '재고', leftStock: '잔여', tonUnit: '톤', curUnit: 'VND/kg', curShort: 'VND',
+    sellNote: '데모용 임시 저장 (2단계에서 Supabase 연결).',
+    volTonsLbl: '물량 (톤)', locLbl: '지역 / 성',
+    demoPostSub: '데모 매물 · 샘플 데이터', yourListing: '내 매물', postOk: '데모 매물이 등록되었습니다',
+    coaTitle: '품질 검사 성적서 (COA)', stdLbl: '기준', pickQty: '수량 선택',
+    estLbl: '예상 금액', refLbl: '참고가',
+    orderPrefix: '주문', ordersCount: '건의 주문',
+    steps: ['주문접수', '확인완료', '배송중', '완료'],
+    orderFilters: { all: '전체', processing: '처리중', shipping: '배송중', done: '완료' },
+    advanceStep: '다음 단계로 업데이트', orderCreated: '주문 생성됨',
+    etaWait: '파트너 확인 대기중', etaConfirmed: '파트너 확인 완료', etaShipping: '차량 배송 중', etaDone: '배송 완료',
+    etaToday1430: '오늘 14:30 도착 예정', etaWaitLot: '물량 확인 대기 중',
+    online: '온라인', offline: '오프라인', justNow: '방금 전', yesterday: '어제',
+    attachCoa: '샘플 COA 성적서 첨부 (PDF)', msgPh: '메시지 입력…',
+    autoReply: '확인했습니다. 창고 재고 확인 후 바로 회신드리겠습니다.', coaSent: '샘플 성적서를 전송했습니다',
+    mapMyTab: '내 주문', mapFindTab: '파트너 찾기',
+    mapMySub: '대 운행 중', mapFindSub: '개 주변 파트너',
+    mapPrivNote: '프라이버시 보호 · 표시 대상:', mapPrivTail: '타사 경로는 숨겨집니다.',
+    mapFindNote: '지도의 시설을 눌러 위치를 확인하고 연결하세요 (타사 차량 경로 비공개).',
+    allMyOrders: '내 모든 주문', allPartners: '전체 파트너',
+    yourFac: '내 시설', pickup: '상차지', dropoff: '하차지',
+    satView: '위성 지도', roadView: '도로 지도', satShort: '위성', roadShort: '지도',
+    pause: '일시정지', resume: '재개', dirBtn: '길찾기 ↗', dirPartner: '파트너 길찾기 ↗',
+    driverLbl: '기사', routeLbl: '경로:', pickedUp: '상차 완료: ', inTransit: '이동 중',
+    etaArrive: '도착 예정', myTrucksTitle: '운행 중인 차량:', etaShort: '예정', today: '오늘',
+    partnersTitle: '연결 가능한 파트너 시설', connectChat: '채팅 연결',
+    esgSub: '환경 및 지역사회 영향',
+    esgReused: '재사용 바가스', esgCo2: '예상 CO₂e 감축', esgFarmers: '참여 농가', esgWater: '절약된 물',
+    esgScoreTitle: 'E / S / G 점수 (100점 만점)', esgE: '환경', esgS: '사회', esgG: '지배구조',
+    esgTargetsTitle: '순환 목표 지표',
+    esgT1: '소각 방지 바가스 비율', esgT2: 'COA 검사 완료 로트', esgT3: '최적 합적 배송 비율',
+    farmersUnit: '농가',
+    statsSub: '거래량 및 파트너 구성', statsTotal: '총 거래 바가스', statsOrders: '완료된 주문',
+    statsOrdersUnit: '건', statsQoq: '전분기 대비', statsMixTitle: 'A–B–C–D 파트너 구성',
+    statsMonthTitle: '월별 거래량 (톤)', monthPrefix: '월',
     demoFoot: '데모 데이터 · 표시 가격은 참고용입니다.',
     vnOnlyNote: '주요 도로 기준 배송 경로 시뮬레이션 (데모 데이터).',
+    mapHl: 'ko',
     roles: { A: '농부', B: '수집·유통사', C: '제조사', D: '소비자' },
+    roleInfo: {
+      A: { desc: '수확 후 사탕수수 및 바가스 공급.', provides: 'B에 습식 바가스 공급 · D에 직판', receives: 'B·C·D에서 반환된 섬유·퇴비', conn: 'A ⇄ B · A ⇄ D · C → A 반환', count: '142 농가' },
+      B: { desc: '바가스 수집, 선별, 전처리 및 유통.', provides: 'C에 공급 · D에 직배송 · A에 섬유 반환', receives: '농가 A의 신선한 바가스', conn: 'A ⇄ B · B → C & B → D', count: '38 업체' },
+      C: { desc: '바가스로 용기, 컵, 종이 등 바이오 제품 제조.', provides: 'D에 친환경 제품 · A에 유기 부산물', receives: 'B의 표준화 바가스', conn: 'B → C 입고 · C → D 출고 · C → A 반환', count: '24 공장' },
+      D: { desc: '친환경 제품 구매 및 유기 폐기물 A 반환.', provides: '주문 및 유기물 A 반환', receives: 'C·B·A의 친환경 제품', conn: 'C·B·A에서 구매 · D → A 반환', count: '1,280+ 고객' },
+    },
+    cats: { all: '전체', wet: '습식 바가스', dry: '건식 바가스', fermented: '발효 바가스' },
+    itemSubs: { wet: '수분 ~50% · 압축 베일', dry: '수분 8–12% · 열풍 건조', fermented: '미생물 발효 · 25kg 포대' },
+    qual: { moisture: '수분', ash: '회분', cellulose: '셀룰로오스', lignin: '리그닌' },
+    chatDemo: {
+      m1: '안녕하세요. 떠이닌 창고에 건식 바가스 약 50톤(수분 ~10%) 준비되어 있습니다. 어떤 로트가 필요하신가요?',
+      m2: '먼저 500kg 샘플로 주문하고 싶습니다. 품질 성적서(COA) 공유 부탁드립니다.',
+      m3: '이번 수확에 습식 바가스 80톤 여유 있습니다. 농장에서 바로 상차 가능합니다.',
+      m4: '트레이 성형 라인용으로 월 100톤 건식 바가스 안정 공급이 필요합니다.',
+    },
+    facStats: {
+      A1: '습식 바가스 80톤 대기', A2: '신선 바가스 45톤 대기',
+      B1: '재고 150톤 · 대기 차량 3대', B2: '건식 바가스 90톤 · 대기 2대',
+      C1: '생산능력 45톤/주', C2: '생산능력 30톤/주',
+      D1: '친환경 매장 28곳 배송', D2: '친환경 소매점 15곳',
+    },
+    cargo: {
+      wet25: '습식 바가스 · 25톤', fresh18: '신선 바가스 · 18톤', dry30: '건식 바가스 · 30톤',
+      dry22: '건식 바가스 · 22톤', cups12: '바가스 컵/용기 · 12톤', trays9: '바이오 트레이 · 9톤',
+      retBA: '섬유 반환 B→A · 10톤', dirAD: '직판 A→D · 5톤', retDA: '유기물 반환 D→A · 4톤',
+      dirBD: '직배송 B→D · 8톤', retCA: '부산물 반환 C→A · 11톤',
+    },
   },
   zh: {
-    langTitle: '选择语言',
+    langTitle: '选择语言', defaultPriority: '默认优先',
     login: '登录', register: '注册', logout: '退出登录',
     phoneOrEmail: '手机号或邮箱', password: '密码', fullName: '姓名',
+    namePh: '例如：陈明心', passPh: '至少 4 位字符',
     pickRole: '选择您的角色', loginBtn: '登录', registerBtn: '创建账号',
     quickDemo: '快速体验演示',
+    authFoot: '演示账号: demo@strawvolution.vn / 123456 · 第2步将接入 Supabase Auth',
+    errEmptyAuth: '请输入账号和密码。',
+    errBadAuth: '账号或密码错误（可试用 demo@strawvolution.vn / 123456 或注册新账号）。',
+    errReg: '请输入姓名、手机/邮箱及至少4位密码。',
+    welcome: '欢迎', regOk: '注册成功 · 角色', guestName: '演示访客', loggedOut: '已退出登录',
     switchRole: '角色', roleQuestion: '请选择您的参与角色',
     continueRole: '以该角色继续', viewLoop: '查看 A–B–C–D 循环图',
     searchPh: '搜索湿/干/发酵蔗渣、地区…',
@@ -145,19 +463,97 @@ const I18N = {
     tabHome: '首页', tabOrders: '交易', tabMap: '地图', tabChat: '聊天', tabStats: '统计',
     newNearYou: '最新发布', seeMore: '查看全部 ›',
     refPriceNote: '参考零售价（越南盾/公斤）· 批量采购通常更优惠。',
+    marketSub: '参考零售价（VND/kg）',
     viewMapTruck: '查看运输车辆 ›', marketTitle: '蔗渣交易市场', ordersTitle: '我的交易',
     chatTitle: '合作伙伴聊天', mapTitle: '配送地图', esgTitle: 'ESG 报告', statsTitle: '数据统计',
-    loopTitle: 'A–B–C–D 循环模型', placeOrder: '立即下单', chatNow: '聊天',
+    loopTitle: 'A–B–C–D 循环模型', loopSub: '点击 A、B、C、D 查看详情',
+    loopHomeSub: '灵活分支 B→A、A⇄D、B→D 与 C→A',
+    loopToggleTitle: '开启 / 关闭灵活分支',
+    bBA: 'B → A · 纤维返还农户', bBADesc: '返还蔗渣用于堆肥和甘蔗地保湿。',
+    bAD: 'A ⇄ D · 直销与有机返还', bADDesc: '消费者直接向A采购并返还有机残渣。',
+    bBD: 'B → D · 直供消费者', bBDDesc: '收购站直接向消费者配送。',
+    bCA: 'C → A · 副产物返还农户', bCADesc: '生产副产物循环回流至农场A。',
+    outputLbl: '输出: ', inputLbl: '输入: ', sampleLbl: '演示',
+    placeOrder: '立即下单', chatNow: '聊天', viewLot: '查看批次',
+    readyStock: '现货', leftStock: '剩余', tonUnit: '吨', curUnit: 'VND/kg', curShort: 'VND',
+    sellNote: '仅本地演示保存（第2步接入 Supabase）。',
+    volTonsLbl: '产量（吨）', locLbl: '省份 / 地区',
+    demoPostSub: '演示发布 · 示例数据', yourListing: '您的发布', postOk: '已发布演示货源',
+    coaTitle: '质量检验报告 (COA)', stdLbl: '标准', pickQty: '选择数量',
+    estLbl: '预估', refLbl: '参考价',
+    orderPrefix: '订单', ordersCount: '笔订单',
+    steps: ['已下单', '已确认', '运输中', '已完成'],
+    orderFilters: { all: '全部', processing: '处理中', shipping: '运输中', done: '已完成' },
+    advanceStep: '推进至下一步', orderCreated: '已创建订单',
+    etaWait: '等待对方确认', etaConfirmed: '对方已确认', etaShipping: '车辆配送中', etaDone: '已送达完成',
+    etaToday1430: '预计今日 14:30 送达', etaWaitLot: '等待批次确认',
+    online: '在线', offline: '离线', justNow: '刚刚', yesterday: '昨天',
+    attachCoa: '发送示例质检报告 (PDF)', msgPh: '输入消息…',
+    autoReply: '好的，我们核实仓库库存后马上回复您。', coaSent: '已发送示例质检报告',
+    mapMyTab: '我的订单', mapFindTab: '寻找合作伙伴',
+    mapMySub: '辆您的车辆', mapFindSub: '家附近伙伴',
+    mapPrivNote: '隐私保护 · 仅显示此机构的路线:', mapPrivTail: '其他企业路线已隐藏。',
+    mapFindNote: '点击地图上的站点查看位置并联系（不公开其他企业的运输路线）。',
+    allMyOrders: '我的全部订单', allPartners: '全部伙伴',
+    yourFac: '您的站点', pickup: '取货点', dropoff: '送达点',
+    satView: '卫星图', roadView: '道路图', satShort: '卫星', roadShort: '地图',
+    pause: '暂停', resume: '继续', dirBtn: '导航 ↗', dirPartner: '导航至伙伴 ↗',
+    driverLbl: '司机', routeLbl: '路线:', pickedUp: '已取货: ', inTransit: '行驶中',
+    etaArrive: '预计到达', myTrucksTitle: '运输车辆:', etaShort: '预计', today: '今日',
+    partnersTitle: '可对接的合作伙伴站点', connectChat: '发消息对接',
+    esgSub: '环境与社区影响',
+    esgReused: '蔗渣再利用量', esgCo2: '预计减排 CO₂e', esgFarmers: '参与农户', esgWater: '节约用水',
+    esgScoreTitle: 'E / S / G 评分（满分100）', esgE: '环境', esgS: '社会', esgG: '治理',
+    esgTargetsTitle: '循环指标',
+    esgT1: '免于焚烧的蔗渣比例', esgT2: '附带质检报告批次', esgT3: '拼车优化运输率',
+    farmersUnit: '户',
+    statsSub: '产量与伙伴结构', statsTotal: '蔗渣总交易量', statsOrders: '已完成订单',
+    statsOrdersUnit: '单', statsQoq: '环比上季度', statsMixTitle: 'A–B–C–D 伙伴结构',
+    statsMonthTitle: '月度交易量（吨）', monthPrefix: '月',
     demoFoot: '演示数据 · 价格为参考零售区间。',
     vnOnlyNote: '按公路主干道模拟的配送路线（演示数据）。',
+    mapHl: 'zh-CN',
     roles: { A: '农户', B: '收购商', C: '生产厂家', D: '消费者' },
+    roleInfo: {
+      A: { desc: '提供收获后的甘蔗与蔗渣。', provides: '向B供应湿蔗渣并向D直销', receives: '接收B、C、D返还的纤维与堆肥', conn: 'A ⇄ B · A ⇄ D · 接收 C → A 返还', count: '142 户' },
+      B: { desc: '收集、分拣、预处理并分销蔗渣。', provides: '向C供货 · 直供D · 纤维返还A', receives: '来自农户A的新鲜蔗渣', conn: 'A ⇄ B · 供应 B → C 与 B → D', count: '38 家' },
+      C: { desc: '将蔗渣压制成餐盒、杯具、纸张和生物材料。', provides: '向D供应环保产品 · 向A返还有机副产物', receives: '来自B的标准化蔗渣', conn: '接收 B → C · 发往 C → D · 返还 C → A', count: '24 家工厂' },
+      D: { desc: '购买环保产品并将有机残渣返还至A。', provides: '下单并返还有机蔗渣外壳至A', receives: '来自C、B或直接来自A的产品', conn: '向C、B、A采购 · 返还 D → A', count: '1,280+ 客户' },
+    },
+    cats: { all: '全部', wet: '湿蔗渣', dry: '干蔗渣', fermented: '发酵蔗渣' },
+    itemSubs: { wet: '含水约50% · 压缩打包', dry: '含水8–12% · 烘干清洁', fermented: '微生物发酵 · 25公斤袋装' },
+    qual: { moisture: '水分', ash: '灰分', cellulose: '纤维素', lignin: '木质素' },
+    chatDemo: {
+      m1: '您好，西宁仓库现有约50吨干蔗渣（含水率约10%），请问您需要哪一批次？',
+      m2: '我们先试采500公斤，麻烦发一下这批货的质检报告(COA)。',
+      m3: '本季富余约80吨湿蔗渣，货车可直接到田间装车。',
+      m4: '工厂托盘压制产线需要每月约100吨稳定的干蔗渣货源。',
+    },
+    facStats: {
+      A1: '80吨湿蔗渣现货', A2: '45吨新鲜蔗渣现货',
+      B1: '库存150吨 · 3辆车待命', B2: '90吨干蔗渣 · 2辆车待命',
+      C1: '产能 45吨/周', C2: '产能 30吨/周',
+      D1: '28家环保门店收货', D2: '15个绿色零售点',
+    },
+    cargo: {
+      wet25: '湿蔗渣 · 25吨', fresh18: '新鲜蔗渣 · 18吨', dry30: '干蔗渣 · 30吨',
+      dry22: '干蔗渣 · 22吨', cups12: '蔗渣餐盒/杯 · 12吨', trays9: '生物托盘 · 9吨',
+      retBA: '返还纤维 B→A · 10吨', dirAD: '直销 A→D · 5吨', retDA: '有机返还 D→A · 4吨',
+      dirBD: '直供 B→D · 8吨', retCA: '副产物返还 C→A · 11吨',
+    },
   },
   th: {
-    langTitle: 'เลือกภาษา',
+    langTitle: 'เลือกภาษา', defaultPriority: 'ค่าเริ่มต้นหลัก',
     login: 'เข้าสู่ระบบ', register: 'สมัครสมาชิก', logout: 'ออกจากระบบ',
     phoneOrEmail: 'เบอร์โทรหรืออีเมล', password: 'รหัสผ่าน', fullName: 'ชื่อ-นามสกุล',
+    namePh: 'เช่น สมชาย ใจดี', passPh: 'อย่างน้อย 4 ตัวอักษร',
     pickRole: 'เลือกบทบาทของคุณ', loginBtn: 'เข้าสู่ระบบ', registerBtn: 'สร้างบัญชี',
     quickDemo: 'ทดลองใช้งานทันที',
+    authFoot: 'บัญชีตัวอย่าง: demo@strawvolution.vn / 123456 · ขั้นที่ 2 เชื่อม Supabase Auth',
+    errEmptyAuth: 'กรุณากรอกบัญชีและรหัสผ่านให้ครบถ้วน',
+    errBadAuth: 'ข้อมูลไม่ถูกต้อง (ลอง demo@strawvolution.vn / 123456 หรือสมัครใหม่)',
+    errReg: 'กรอกชื่อ เบอร์/อีเมล และรหัสผ่านอย่างน้อย 4 ตัวอักษร',
+    welcome: 'ยินดีต้อนรับ', regOk: 'สมัครสำเร็จ · บทบาท', guestName: 'ผู้ใช้ทดลอง', loggedOut: 'ออกจากระบบแล้ว',
     switchRole: 'บทบาท', roleQuestion: 'คุณเข้าร่วมในบทบาทใด?',
     continueRole: 'ดำเนินการต่อด้วยบทบาท', viewLoop: 'ดูแผนภาพวงจร A–B–C–D',
     searchPh: 'ค้นหากากอ้อยเปียก แห้ง หมัก พื้นที่…',
@@ -166,12 +562,84 @@ const I18N = {
     tabHome: 'หน้าหลัก', tabOrders: 'รายการ', tabMap: 'แผนที่', tabChat: 'แชท', tabStats: 'สถิติ',
     newNearYou: 'ลงขายล่าสุด', seeMore: 'ดูทั้งหมด ›',
     refPriceNote: 'ราคาอ้างอิงปลีก (VND/กก.) · ซื้อจำนวนมากมักถูกกว่า',
+    marketSub: 'ราคาอ้างอิงปลีก (VND/กก.)',
     viewMapTruck: 'ดูตำแหน่งรถ ›', marketTitle: 'ตลาดกากอ้อย', ordersTitle: 'รายการของฉัน',
     chatTitle: 'แชทคู่ค้า', mapTitle: 'แผนที่จัดส่ง', esgTitle: 'รายงาน ESG', statsTitle: 'สถิติ',
-    loopTitle: 'วงจรหมุนเวียน A–B–C–D', placeOrder: 'สั่งซื้อ', chatNow: 'แชท',
+    loopTitle: 'วงจรหมุนเวียน A–B–C–D', loopSub: 'แตะ A, B, C, D เพื่อดูรายละเอียด',
+    loopHomeSub: 'เส้นทางยืดหยุ่น B→A, A⇄D, B→D และ C→A',
+    loopToggleTitle: 'เปิด / ปิดเส้นทางยืดหยุ่น',
+    bBA: 'B → A · คืนใยกากอ้อยให้เกษตรกร', bBADesc: 'คืนกากอ้อยทำปุ๋ยหมักและคลุมดินรักษาความชื้น',
+    bAD: 'A ⇄ D · ขายตรงและคืนอินทรีย์วัตถุ', bADDesc: 'ผู้บริโภคซื้อตรงจาก A และคืนเศษอินทรีย์กลับ A',
+    bBD: 'B → D · ส่งตรงถึงผู้บริโภค', bBDDesc: 'ผู้รวบรวมส่งสินค้าให้ผู้บริโภคโดยตรง',
+    bCA: 'C → A · คืนผลพลอยได้กลับฟาร์ม A', bCADesc: 'ผลพลอยได้จากการผลิตหมุนเวียนกลับสู่ฟาร์ม A',
+    outputLbl: 'ส่งออก: ', inputLbl: 'รับเข้า: ', sampleLbl: 'ตัวอย่าง',
+    placeOrder: 'สั่งซื้อ', chatNow: 'แชท', viewLot: 'ดูล็อต',
+    readyStock: 'พร้อมส่ง', leftStock: 'เหลือ', tonUnit: 'ตัน', curUnit: 'VND/กก.', curShort: 'VND',
+    sellNote: 'บันทึกชั่วคราวเพื่อทดลอง (ขั้นที่ 2 เชื่อม Supabase)',
+    volTonsLbl: 'ปริมาณ (ตัน)', locLbl: 'จังหวัด / พื้นที่',
+    demoPostSub: 'ประกาศทดลอง · Demo data', yourListing: 'ประกาศของคุณ', postOk: 'ลงประกาศตัวอย่างแล้ว',
+    coaTitle: 'ใบตรวจคุณภาพ (COA)', stdLbl: 'เกณฑ์', pickQty: 'เลือกปริมาณ',
+    estLbl: 'ประมาณการ', refLbl: 'ราคาอ้างอิง',
+    orderPrefix: 'คำสั่งซื้อ', ordersCount: 'รายการ',
+    steps: ['สั่งซื้อ', 'ยืนยัน', 'จัดส่ง', 'สำเร็จ'],
+    orderFilters: { all: 'ทั้งหมด', processing: 'กำลังดำเนินการ', shipping: 'กำลังจัดส่ง', done: 'สำเร็จ' },
+    advanceStep: 'อัปเดตขั้นถัดไป', orderCreated: 'สร้างคำสั่งซื้อแล้ว',
+    etaWait: 'รอคู่ค้ายืนยัน', etaConfirmed: 'คู่ค้ายืนยันแล้ว', etaShipping: 'รถกำลังจัดส่ง', etaDone: 'จัดส่งสำเร็จแล้ว',
+    etaToday1430: 'คาดว่าถึงวันนี้ 14:30', etaWaitLot: 'รอยืนยันล็อตสินค้า',
+    online: 'ออนไลน์', offline: 'ออฟไลน์', justNow: 'เมื่อสักครู่', yesterday: 'เมื่อวาน',
+    attachCoa: 'แนบใบตรวจคุณภาพตัวอย่าง (PDF)', msgPh: 'พิมพ์ข้อความ…',
+    autoReply: 'รับทราบครับ ขอเช็คสต็อกคลังแล้วจะรีบแจ้งกลับทันที', coaSent: 'ส่งใบตรวจคุณภาพตัวอย่างแล้ว',
+    mapMyTab: 'รายการของฉัน', mapFindTab: 'ค้นหาคู่ค้า',
+    mapMySub: 'คันของคุณ', mapFindSub: 'คู่ค้าในพื้นที่',
+    mapPrivNote: 'ความเป็นส่วนตัว · แสดงเฉพาะเส้นทางของ', mapPrivTail: 'ซ่อนเส้นทางบริษัทอื่น',
+    mapFindNote: 'แตะจุดบนแผนที่เพื่อดูตำแหน่งและติดต่อ (ไม่เปิดเผยเส้นทางรถของบริษัทอื่น)',
+    allMyOrders: 'ทุกรายการของฉัน', allPartners: 'คู่ค้าทั้งหมด',
+    yourFac: 'สถานที่ของคุณ', pickup: 'จุดรับของ', dropoff: 'จุดส่งของ',
+    satView: 'ดาวเทียม', roadView: 'แผนที่ถนน', satShort: 'ดาว', roadShort: 'แผน',
+    pause: 'หยุดชั่วคราว', resume: 'เล่นต่อ', dirBtn: 'นำทาง ↗', dirPartner: 'นำทางไปคู่ค้า ↗',
+    driverLbl: 'คนขับ', routeLbl: 'เส้นทาง:', pickedUp: 'รับสินค้าแล้ว: ', inTransit: 'กำลังวิ่ง',
+    etaArrive: 'คาดว่าถึง', myTrucksTitle: 'รถขนส่งของ', etaShort: 'คาดว่าถึง', today: 'วันนี้',
+    partnersTitle: 'คู่ค้าที่พร้อมเชื่อมต่อ', connectChat: 'ทักแชทเชื่อมต่อ',
+    esgSub: 'ผลกระทบต่อสิ่งแวดล้อมและชุมชน',
+    esgReused: 'กากอ้อยที่ใช้ซ้ำ', esgCo2: 'ลด CO₂e โดยประมาณ', esgFarmers: 'เกษตรกรที่เข้าร่วม', esgWater: 'ประหยัดน้ำ',
+    esgScoreTitle: 'คะแนน E / S / G (เต็ม 100)', esgE: 'สิ่งแวดล้อม', esgS: 'สังคม', esgG: 'ธรรมาภิบาล',
+    esgTargetsTitle: 'ตัวชี้วัดหมุนเวียน',
+    esgT1: 'กากอ้อยที่ไม่ถูกเผาทิ้ง', esgT2: 'ล็อตที่มีใบตรวจ COA', esgT3: 'เที่ยวรถรวมโหลดอย่างคุ้มค่า',
+    farmersUnit: 'ฟาร์ม',
+    statsSub: 'ปริมาณและสัดส่วนคู่ค้า', statsTotal: 'กากอ้อยซื้อขายรวม', statsOrders: 'คำสั่งซื้อสำเร็จ',
+    statsOrdersUnit: 'รายการ', statsQoq: 'เทียบไตรมาสก่อน', statsMixTitle: 'สัดส่วนคู่ค้า A–B–C–D',
+    statsMonthTitle: 'ปริมาณรายเดือน (ตัน)', monthPrefix: 'ด.',
     demoFoot: 'ข้อมูลตัวอย่าง (Demo data) · ราคาเป็นราคาอ้างอิง',
     vnOnlyNote: 'เส้นทางจำลองตามถนนสายหลัก (ข้อมูลตัวอย่าง)',
+    mapHl: 'th',
     roles: { A: 'เกษตรกร', B: 'ผู้รวบรวม', C: 'โรงงานผลิต', D: 'ผู้บริโภค' },
+    roleInfo: {
+      A: { desc: 'จัดหาอ้อยและกากอ้อยหลังการเก็บเกี่ยว', provides: 'ส่งกากอ้อยเปียกให้ B และขายตรงให้ D', receives: 'รับใย/ปุ๋ยอินทรีย์คืนจาก B, C, D', conn: 'A ⇄ B · A ⇄ D · รับคืน C → A', count: '142 ฟาร์ม' },
+      B: { desc: 'รวบรวม คัดแยก แปรรูปเบื้องต้น และกระจายกากอ้อย', provides: 'ส่งให้ C · ส่งตรง D · คืนใยให้ A', receives: 'อ้อยและกากอ้อยสดจากเกษตรกร A', conn: 'A ⇄ B · ส่ง B → C และ B → D', count: '38 แห่ง' },
+      C: { desc: 'ขึ้นรูปกากอ้อยเป็นกล่อง แก้ว กระดาษ และวัสดุชีวภาพ', provides: 'สินค้าสีเขียวให้ D · ผลพลอยได้คืน A', receives: 'กากอ้อยมาตรฐานจาก B', conn: 'รับ B → C · ส่ง C → D · คืน C → A', count: '24 โรงงาน' },
+      D: { desc: 'ซื้อสินค้าสีเขียวจาก C, B, A และคืนขยะอินทรีย์กลับ A', provides: 'คำสั่งซื้อและคืนเศษกากอ้อยกลับ A', receives: 'สินค้าจาก C, B หรือตรงจาก A', conn: 'ซื้อจาก C, B, A · คืน D → A', count: '1,280+ คน' },
+    },
+    cats: { all: 'ทั้งหมด', wet: 'กากอ้อยเปียก', dry: 'กากอ้อยแห้ง', fermented: 'กากอ้อยหมัก' },
+    itemSubs: { wet: 'ความชื้น ~50% · อัดก้อน', dry: 'ความชื้น 8–12% · อบแห้งสะอาด', fermented: 'หมักจุลินทรีย์ · ถุง 25 กก.' },
+    qual: { moisture: 'ความชื้น', ash: 'เถ้า', cellulose: 'เซลลูโลส', lignin: 'ลิกนิน' },
+    chatDemo: {
+      m1: 'สวัสดีครับ คลังเตยนิญมีกากอ้อยแห้งพร้อมส่งประมาณ 50 ตัน (ความชื้น ~10%) สนใจล็อตไหนครับ?',
+      m2: 'ขอทดลองสั่ง 500 กก. ก่อนครับ รบกวนส่งใบตรวจคุณภาพ COA ให้ด้วยนะครับ',
+      m3: 'ฤดูนี้มีกากอ้อยเปียกเหลือประมาณ 80 ตัน รถสามารถเข้ารับถึงไร่ได้เลยครับ',
+      m4: 'โรงงานต้องการกากอ้อยแห้งสม่ำเสมอประมาณ 100 ตัน/เดือน สำหรับสายการผลิตถาด',
+    },
+    facStats: {
+      A1: 'กากอ้อยเปียก 80 ตันพร้อมส่ง', A2: 'กากอ้อยสด 45 ตันพร้อมส่ง',
+      B1: 'สต็อก 150 ตัน · รถพร้อม 3 คัน', B2: 'กากอ้อยแห้ง 90 ตัน · รถ 2 คัน',
+      C1: 'กำลังผลิต 45 ตัน/สัปดาห์', C2: 'กำลังผลิต 30 ตัน/สัปดาห์',
+      D1: '28 ร้านค้าสีเขียวรับส่ง', D2: '15 จุดขายปลีกสีเขียว',
+    },
+    cargo: {
+      wet25: 'กากอ้อยเปียก · 25 ตัน', fresh18: 'กากอ้อยสด · 18 ตัน', dry30: 'กากอ้อยแห้ง · 30 ตัน',
+      dry22: 'กากอ้อยแห้ง · 22 ตัน', cups12: 'กล่อง/แก้วกากอ้อย · 12 ตัน', trays9: 'ถาดชีวภาพ · 9 ตัน',
+      retBA: 'คืนใย B→A · 10 ตัน', dirAD: 'ขายตรง A→D · 5 ตัน', retDA: 'คืนอินทรีย์ D→A · 4 ตัน',
+      dirBD: 'ส่งตรง B→D · 8 ตัน', retCA: 'คืนผลพลอยได้ C→A · 11 ตัน',
+    },
   },
 };
 
@@ -347,9 +815,9 @@ const CATEGORIES = [
 ];
 
 const INITIAL_ITEMS = [
-  { id: 0, cat: 'wet', name: 'Bã mía ẩm', subtitle: 'Độ ẩm ~50% · Đóng kiện ép', stockTons: 80, lo: 3800, hi: 9000, seller: 'TTC Tây Ninh (B)', location: 'Tây Ninh', rating: 4.7, swatch: '#DCE3C7', icon: 'leaf', certCode: 'COA-TN-2026-014', quality: [{ key: 'Độ ẩm', value: 50.2, standard: '≤ 55%', pct: 50 }, { key: 'Tro', value: 2.4, standard: '≤ 4%', pct: 24 }, { key: 'Cellulose', value: 40.1, standard: '≥ 36%', pct: 76 }, { key: 'Lignin', value: 20.6, standard: '16–24%', pct: 58 }] },
-  { id: 1, cat: 'dry', name: 'Bã mía khô', subtitle: 'Độ ẩm 8–12% · Sấy sạch', stockTons: 50, lo: 5800, hi: 18000, seller: 'Nhà máy Hậu Giang (B)', location: 'Hậu Giang', rating: 4.8, swatch: '#E7DCC0', icon: 'box', certCode: 'COA-HG-2026-032', quality: [{ key: 'Độ ẩm', value: 9.8, standard: '≤ 12%', pct: 20 }, { key: 'Tro', value: 2.1, standard: '≤ 4%', pct: 21 }, { key: 'Cellulose', value: 42.5, standard: '≥ 38%', pct: 85 }, { key: 'Lignin', value: 21.3, standard: '16–24%', pct: 62 }] },
-  { id: 2, cat: 'fermented', name: 'Bã mía lên men', subtitle: 'Ủ vi sinh · Đóng bao 25 kg', stockTons: 20, lo: 7800, hi: 32000, seller: 'Nhà máy đường TTC (B)', location: 'Bình Dương', rating: 4.6, swatch: '#DFD2B8', icon: 'shield', certCode: 'COA-BD-2026-009', quality: [{ key: 'Độ ẩm', value: 18.5, standard: '≤ 22%', pct: 36 }, { key: 'Tro', value: 2.8, standard: '≤ 4%', pct: 28 }, { key: 'Cellulose', value: 38.2, standard: '≥ 35%', pct: 72 }, { key: 'Lignin', value: 19.4, standard: '16–24%', pct: 52 }] },
+  { id: 0, cat: 'wet', name: 'Bã mía ẩm', subtitle: 'Độ ẩm ~50% · Đóng kiện ép', stockTons: 80, lo: 3800, hi: 9000, seller: 'TTC Tây Ninh (B)', location: 'Tây Ninh', rating: 4.7, swatch: '#DCE3C7', icon: 'leaf', certCode: 'COA-TN-2026-014', quality: [{ k: 'moisture', value: 50.2, standard: '≤ 55%', pct: 50 }, { k: 'ash', value: 2.4, standard: '≤ 4%', pct: 24 }, { k: 'cellulose', value: 40.1, standard: '≥ 36%', pct: 76 }, { k: 'lignin', value: 20.6, standard: '16–24%', pct: 58 }] },
+  { id: 1, cat: 'dry', name: 'Bã mía khô', subtitle: 'Độ ẩm 8–12% · Sấy sạch', stockTons: 50, lo: 5800, hi: 18000, seller: 'Nhà máy Hậu Giang (B)', location: 'Hậu Giang', rating: 4.8, swatch: '#E7DCC0', icon: 'box', certCode: 'COA-HG-2026-032', quality: [{ k: 'moisture', value: 9.8, standard: '≤ 12%', pct: 20 }, { k: 'ash', value: 2.1, standard: '≤ 4%', pct: 21 }, { k: 'cellulose', value: 42.5, standard: '≥ 38%', pct: 85 }, { k: 'lignin', value: 21.3, standard: '16–24%', pct: 62 }] },
+  { id: 2, cat: 'fermented', name: 'Bã mía lên men', subtitle: 'Ủ vi sinh · Đóng bao 25 kg', stockTons: 20, lo: 7800, hi: 32000, seller: 'Nhà máy đường TTC (B)', location: 'Bình Dương', rating: 4.6, swatch: '#DFD2B8', icon: 'shield', certCode: 'COA-BD-2026-009', quality: [{ k: 'moisture', value: 18.5, standard: '≤ 22%', pct: 36 }, { k: 'ash', value: 2.8, standard: '≤ 4%', pct: 28 }, { k: 'cellulose', value: 38.2, standard: '≥ 35%', pct: 72 }, { k: 'lignin', value: 19.4, standard: '16–24%', pct: 52 }] },
 ];
 
 const QUANTITIES = [
@@ -358,15 +826,15 @@ const QUANTITIES = [
 ];
 
 const INITIAL_ORDERS = [
-  { id: '#SV10234', product: 'Bã mía khô', qtyLabel: '50 tấn', partner: 'Nông trại Hậu Giang (A)', route: 'Hậu Giang → Tây Ninh', status: 'Đang vận chuyển', step: 3, eta: 'Dự kiến giao 14:30 hôm nay' },
-  { id: '#SV10218', product: 'Bã mía ẩm', qtyLabel: '20 tấn', partner: 'Nhà máy đường TTC (B)', route: 'Tây Ninh → Bình Dương', status: 'Hoàn thành', step: 4, eta: 'Đã giao thành công' },
-  { id: '#SV10197', product: 'Bã mía lên men', qtyLabel: '30 tấn', partner: 'Nhà máy đường TTC (B)', route: 'Tây Ninh → TP.HCM', status: 'Đang xử lý', step: 1, eta: 'Đang chờ xác nhận lô hàng' },
+  { id: '#SV10234', cat: 'dry', qtyTons: 50, partner: 'Nông trại Hậu Giang (A)', route: 'Hậu Giang → Tây Ninh', statusKey: 'shipping', step: 3, etaKey: 'etaToday1430' },
+  { id: '#SV10218', cat: 'wet', qtyTons: 20, partner: 'TTC Sugar Mill (B)', route: 'Tây Ninh → Bình Dương', statusKey: 'done', step: 4, etaKey: 'etaDone' },
+  { id: '#SV10197', cat: 'fermented', qtyTons: 30, partner: 'TTC Sugar Mill (B)', route: 'Tây Ninh → TP.HCM', statusKey: 'processing', step: 1, etaKey: 'etaWaitLot' },
 ];
 
 const INITIAL_THREADS = [
-  { id: 'ttc', name: 'Nhà máy TTC (B)', online: true, messages: [{ id: 'm1', from: 'them', type: 'text', text: 'Chào anh/chị, kho Tây Ninh đang sẵn khoảng 50 tấn bã mía khô, độ ẩm ~10%. Bên mình cần lấy lô nào?', time: '09:12' }, { id: 'm2', from: 'me', type: 'text', text: 'Bên em lấy thử 500 kg trước nhé, gửi giúp em phiếu kiểm định lô này.', time: '09:14' }] },
-  { id: 'hg', name: 'Nông trại Hậu Giang (A)', online: true, messages: [{ id: 'm3', from: 'them', type: 'text', text: 'Vụ này dư tầm 80 tấn bã mía ẩm, xe vào lấy thẳng tại bãi ruộng được nhé.', time: '08:40' }] },
-  { id: 'bd', name: 'Bao bì Xanh BD (C)', online: false, messages: [{ id: 'm4', from: 'them', type: 'text', text: 'Xưởng đang cần nguồn bã khô ổn định khoảng 100 tấn/tháng cho chuyền ép khay.', time: 'Hôm qua' }] },
+  { id: 'ttc', name: 'TTC Mill (B)', online: true, messages: [{ id: 'm1', from: 'them', type: 'text', msgKey: 'm1', time: '09:12' }, { id: 'm2', from: 'me', type: 'text', msgKey: 'm2', time: '09:14' }] },
+  { id: 'hg', name: 'Hau Giang Farm (A)', online: true, messages: [{ id: 'm3', from: 'them', type: 'text', msgKey: 'm3', time: '08:40' }] },
+  { id: 'bd', name: 'GreenPack BD (C)', online: false, messages: [{ id: 'm4', from: 'them', type: 'text', msgKey: 'm4', timeKey: 'yesterday' }] },
 ];
 
 const FACILITIES = [
@@ -433,17 +901,17 @@ const splitPathAt = (pts, prog) => {
 };
 
 const INITIAL_TRUCKS = [
-  { id: 'XE-01', plate: '65C-102.34', driver: 'Anh Minh', eta: '15:10 hôm nay', routeId: 'A1-B1', order: '#SV10234', cargo: 'Bã mía ẩm · 25 tấn', speed: 0.010, start: 0.34 },
-  { id: 'XE-02', plate: '62C-088.19', driver: 'Anh Hùng', eta: '13:45 hôm nay', routeId: 'A2-B2', order: '#SV10239', cargo: 'Bã mía tươi · 18 tấn', speed: 0.018, start: 0.62 },
-  { id: 'XE-03', plate: '70C-154.22', driver: 'Anh Tuấn', eta: '14:30 hôm nay', routeId: 'B1-C1', order: '#SV10241', cargo: 'Bã mía khô · 30 tấn', speed: 0.015, start: 0.42 },
-  { id: 'XE-04', plate: '63C-209.45', driver: 'Anh Phát', eta: '16:00 hôm nay', routeId: 'B2-C2', order: '#SV10245', cargo: 'Bã mía khô · 22 tấn', speed: 0.013, start: 0.68 },
-  { id: 'XE-05', plate: '61C-311.08', driver: 'Anh Khoa', eta: '11:50 hôm nay', routeId: 'C1-D1', order: '#SV10248', cargo: 'Hộp/ly bã mía · 12 tấn', speed: 0.022, start: 0.50 },
-  { id: 'XE-06', plate: '60C-412.67', driver: 'Anh Nam', eta: '12:15 hôm nay', routeId: 'C2-D2', order: '#SV10250', cargo: 'Khay sinh học · 9 tấn', speed: 0.024, start: 0.28 },
-  { id: 'XE-07', plate: '70C-199.11', driver: 'Anh Sơn', eta: '17:20 hôm nay', routeId: 'B1-A1', order: '#SV10252', cargo: 'Trả sợi B→A · 10 tấn', speed: 0.010, start: 0.55 },
-  { id: 'XE-08', plate: '62C-501.77', driver: 'Anh Long', eta: '13:20 hôm nay', routeId: 'A2-D1', order: '#SV10255', cargo: 'Bán thẳng A→D · 5 tấn', speed: 0.020, start: 0.45 },
-  { id: 'XE-09', plate: '51C-712.40', driver: 'Anh Hải', eta: '15:40 hôm nay', routeId: 'D1-A2', order: '#SV10258', cargo: 'Hoàn trả D→A · 4 tấn', speed: 0.019, start: 0.30 },
-  { id: 'XE-10', plate: '63C-441.09', driver: 'Anh Đạt', eta: '14:15 hôm nay', routeId: 'B2-D1', order: '#SV10261', cargo: 'Giao thẳng B→D · 8 tấn', speed: 0.016, start: 0.52 },
-  { id: 'XE-11', plate: '61C-809.21', driver: 'Anh Vũ', eta: '16:30 hôm nay', routeId: 'C1-A2', order: '#SV10264', cargo: 'Trả phụ phẩm C→A · 11 tấn', speed: 0.015, start: 0.38 },
+  { id: 'XE-01', plate: '65C-102.34', driver: 'Minh', etaTime: '15:10', routeId: 'A1-B1', order: '#SV10234', cargoKey: 'wet25', speed: 0.010, start: 0.34 },
+  { id: 'XE-02', plate: '62C-088.19', driver: 'Hùng', etaTime: '13:45', routeId: 'A2-B2', order: '#SV10239', cargoKey: 'fresh18', speed: 0.018, start: 0.62 },
+  { id: 'XE-03', plate: '70C-154.22', driver: 'Tuấn', etaTime: '14:30', routeId: 'B1-C1', order: '#SV10241', cargoKey: 'dry30', speed: 0.015, start: 0.42 },
+  { id: 'XE-04', plate: '63C-209.45', driver: 'Phát', etaTime: '16:00', routeId: 'B2-C2', order: '#SV10245', cargoKey: 'dry22', speed: 0.013, start: 0.68 },
+  { id: 'XE-05', plate: '61C-311.08', driver: 'Khoa', etaTime: '11:50', routeId: 'C1-D1', order: '#SV10248', cargoKey: 'cups12', speed: 0.022, start: 0.50 },
+  { id: 'XE-06', plate: '60C-412.67', driver: 'Nam', etaTime: '12:15', routeId: 'C2-D2', order: '#SV10250', cargoKey: 'trays9', speed: 0.024, start: 0.28 },
+  { id: 'XE-07', plate: '70C-199.11', driver: 'Sơn', etaTime: '17:20', routeId: 'B1-A1', order: '#SV10252', cargoKey: 'retBA', speed: 0.010, start: 0.55 },
+  { id: 'XE-08', plate: '62C-501.77', driver: 'Long', etaTime: '13:20', routeId: 'A2-D1', order: '#SV10255', cargoKey: 'dirAD', speed: 0.020, start: 0.45 },
+  { id: 'XE-09', plate: '51C-712.40', driver: 'Hải', etaTime: '15:40', routeId: 'D1-A2', order: '#SV10258', cargoKey: 'retDA', speed: 0.019, start: 0.30 },
+  { id: 'XE-10', plate: '63C-441.09', driver: 'Đạt', etaTime: '14:15', routeId: 'B2-D1', order: '#SV10261', cargoKey: 'dirBD', speed: 0.016, start: 0.52 },
+  { id: 'XE-11', plate: '61C-809.21', driver: 'Vũ', etaTime: '16:30', routeId: 'C1-A2', order: '#SV10264', cargoKey: 'retCA', speed: 0.015, start: 0.38 },
 ];
 
 const TILE_SIZE = 256;
@@ -452,7 +920,7 @@ const toWorldPx = (lat, lng, zoom) => {
   const scale = TILE_SIZE * Math.pow(2, zoom);
   return { x: ((lng + 180) / 360) * scale, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale };
 };
-const getTileUrl = (tx, ty, z, sat) => `https://mt1.google.com/vt/lyrs=${sat ? 'y' : 'm'}&hl=vi&x=${tx}&y=${ty}&z=${z}`;
+const getTileUrl = (tx, ty, z, sat, hl = 'vi') => `https://mt1.google.com/vt/lyrs=${sat ? 'y' : 'm'}&hl=${hl}&x=${tx}&y=${ty}&z=${z}`;
 const getGMapDir = (r) => {
   const w = r.waypoints;
   const o = `${w[0][0]},${w[0][1]}`;
@@ -461,7 +929,7 @@ const getGMapDir = (r) => {
   return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ''}&travelmode=driving`;
 };
 
-const MONTHLY_VOL = [{ month: 'T6', tons: 300 }, { month: 'T7', tons: 380 }, { month: 'T8', tons: 470 }, { month: 'T9', tons: 560 }, { month: 'T10', tons: 690 }, { month: 'T11', tons: 800 }];
+const MONTHLY_VOL = [{ m: 6, tons: 300 }, { m: 7, tons: 380 }, { m: 8, tons: 470 }, { m: 9, tons: 560 }, { m: 10, tons: 690 }, { m: 11, tons: 800 }];
 
 // ---------- COMPONENT CƠ BẢN ----------
 const SegmentLine = ({ x1, y1, x2, y2, color, thickness = 3, dashed = false, opacity = 1 }) => {
@@ -593,7 +1061,7 @@ export default function App() {
   const [cat, setCat] = useState('all');
   const [query, setQuery] = useState('');
   const [sellOpen, setSellOpen] = useState(false);
-  const [newName, setNewName] = useState('Bã mía khô');
+  const [newCat, setNewCat] = useState('dry');
   const [newTons, setNewTons] = useState('25');
   const [newLoc, setNewLoc] = useState('Long An');
   const [loopNode, setLoopNode] = useState('B');
@@ -602,7 +1070,7 @@ export default function App() {
   const [branchBD, setBranchBD] = useState(true);
   const [branchCA, setBranchCA] = useState(true);
   const [orders, setOrders] = useState(INITIAL_ORDERS);
-  const [orderFilter, setOrderFilter] = useState('Tất cả');
+  const [orderFilter, setOrderFilter] = useState('all');
   const [threads, setThreads] = useState(INITIAL_THREADS);
   const [threadId, setThreadId] = useState('ttc');
   const [draft, setDraft] = useState('');
@@ -638,78 +1106,78 @@ export default function App() {
   const handleLogin = () => {
     setAuthErr('');
     const id = loginId.trim().toLowerCase();
-    if (!id || !loginPass.trim()) { setAuthErr('Vui lòng nhập đầy đủ tài khoản và mật khẩu.'); return; }
+    if (!id || !loginPass.trim()) { setAuthErr(tr.errEmptyAuth); return; }
     const found = accounts.find((a) => a.id.toLowerCase() === id && a.pass === loginPass);
-    if (!found) { setAuthErr('Sai thông tin (thử demo@strawvolution.vn / 123456 hoặc đăng ký mới).'); return; }
+    if (!found) { setAuthErr(tr.errBadAuth); return; }
     setUser(found); setRole(found.role); go('home', 'home');
-    showToast(`Chào ${found.name}!`);
+    showToast(`${tr.welcome} ${found.name}!`);
   };
 
   const handleRegister = () => {
     setAuthErr('');
     if (!regName.trim() || !regId.trim() || regPass.length < 4) {
-      setAuthErr('Nhập tên, SĐT/Email và mật khẩu từ 4 ký tự.');
+      setAuthErr(tr.errReg);
       return;
     }
     const newAcc = { id: regId.trim(), pass: regPass, name: regName.trim(), role: regRole };
     setAccounts((p) => [newAcc, ...p]);
     setUser(newAcc); setRole(regRole); go('home', 'home');
-    showToast(`Đăng ký thành công · Vai trò ${regRole}`);
+    showToast(`${tr.regOk} ${regRole}`);
   };
 
   const handleQuickDemo = () => {
-    const guest = { id: 'guest', name: 'Khách dùng thử', role };
+    const guest = { id: 'guest', name: tr.guestName, role };
     setUser(guest); go('role');
   };
 
   const handleLogout = () => {
     setUser(null); setAuthErr(''); go('auth');
-    showToast('Đã đăng xuất');
+    showToast(tr.loggedOut);
   };
 
   const placeOrder = () => {
-    const o = { id: `#SV${10235 + orders.length}`, product: selectedItem.name, qtyLabel: fmtQty(qty), partner: selectedItem.seller, route: `${selectedItem.location} → Điểm nhận (${role})`, status: 'Đang xử lý', step: 1, eta: 'Chờ đối tác xác nhận' };
-    setOrders((p) => [o, ...p]); go('orders', 'orders'); showToast(`Đã tạo đơn ${o.id} (Demo)`);
+    const o = { id: `#SV${10235 + orders.length}`, cat: selectedItem.cat, qtyKg: qty, partner: selectedItem.seller, route: `${selectedItem.location} → (${role})`, statusKey: 'processing', step: 1, etaKey: 'etaWait' };
+    setOrders((p) => [o, ...p]); go('orders', 'orders'); showToast(`${tr.orderCreated} ${o.id} (Demo)`);
   };
 
   const advanceOrder = (id) => {
     setOrders((p) => p.map((o) => {
       if (o.id !== id || o.step >= 4) return o;
       const ns = o.step + 1;
-      const m = { 2: ['Đang xử lý', 'Đối tác đã xác nhận'], 3: ['Đang vận chuyển', 'Xe đang giao hàng'], 4: ['Hoàn thành', 'Đã giao thành công'] };
-      return { ...o, step: ns, status: m[ns][0], eta: m[ns][1] };
+      const m = { 2: ['processing', 'etaConfirmed'], 3: ['shipping', 'etaShipping'], 4: ['done', 'etaDone'] };
+      return { ...o, step: ns, statusKey: m[ns][0], etaKey: m[ns][1] };
     }));
   };
 
   const publishListing = () => {
     const tons = Math.max(1, parseInt(newTons, 10) || 10);
-    const ck = newName === 'Bã mía ẩm' ? 'wet' : newName === 'Bã mía lên men' ? 'fermented' : 'dry';
+    const ck = newCat;
     const rg = ck === 'wet' ? [3800, 9000] : ck === 'fermented' ? [7800, 32000] : [5800, 18000];
     setItems((p) => [{
-      id: p.length, cat: ck, name: newName, subtitle: 'Tin đăng thử · Demo data', stockTons: tons, lo: rg[0], hi: rg[1],
-      seller: `${user?.name || 'Tin của bạn'} (${newLoc})`, location: newLoc, rating: 5.0,
+      id: p.length, cat: ck, customPost: true, stockTons: tons, lo: rg[0], hi: rg[1],
+      seller: `${user?.name || tr.yourListing} (${newLoc})`, location: newLoc, rating: 5.0,
       swatch: ck === 'wet' ? '#DCE3C7' : ck === 'fermented' ? '#DFD2B8' : '#E7DCC0',
       icon: ck === 'wet' ? 'leaf' : ck === 'fermented' ? 'shield' : 'box', certCode: 'DEMO-NEW-2026',
-      quality: [{ key: 'Độ ẩm', value: ck === 'wet' ? 49.5 : ck === 'fermented' ? 18.0 : 10.2, standard: 'Mẫu demo', pct: 40 }, { key: 'Tro', value: 2.3, standard: '≤ 4%', pct: 23 }, { key: 'Cellulose', value: 41.0, standard: '≥ 36%', pct: 80 }, { key: 'Lignin', value: 20.5, standard: '16–24%', pct: 58 }],
+      quality: [{ k: 'moisture', value: ck === 'wet' ? 49.5 : ck === 'fermented' ? 18.0 : 10.2, standard: 'Demo', pct: 40 }, { k: 'ash', value: 2.3, standard: '≤ 4%', pct: 23 }, { k: 'cellulose', value: 41.0, standard: '≥ 36%', pct: 80 }, { k: 'lignin', value: 20.5, standard: '16–24%', pct: 58 }],
     }, ...p]);
-    setSellOpen(false); showToast('Đã đăng tin mẫu vào sàn');
+    setSellOpen(false); showToast(tr.postOk);
   };
 
   const sendMsg = () => {
     if (!draft.trim()) return;
     const text = draft.trim(); setDraft('');
-    setThreads((p) => p.map((t) => (t.id === threadId ? { ...t, messages: [...t.messages, { id: `m-${Date.now()}`, from: 'me', type: 'text', text, time: 'Vừa xong' }] } : t)));
+    setThreads((p) => p.map((t) => (t.id === threadId ? { ...t, messages: [...t.messages, { id: `m-${Date.now()}`, from: 'me', type: 'text', text, timeKey: 'justNow' }] } : t)));
     setTimeout(() => {
-      setThreads((p) => p.map((t) => (t.id === threadId ? { ...t, messages: [...t.messages, { id: `r-${Date.now()}`, from: 'them', type: 'text', text: 'Ok bạn, bên mình kiểm tra kho rồi báo lại ngay nhé.', time: 'Vừa xong' }] } : t)));
+      setThreads((p) => p.map((t) => (t.id === threadId ? { ...t, messages: [...t.messages, { id: `r-${Date.now()}`, from: 'them', type: 'text', msgKey: 'autoReply', timeKey: 'justNow' }] } : t)));
     }, 800);
   };
 
   const sendCert = () => {
     const it = selectedItem;
     setThreads((p) => p.map((t) => (t.id === threadId ? {
-      ...t, messages: [...t.messages, { id: `f-${Date.now()}`, from: 'me', type: 'file', fileName: `COA_${it.cat}_${it.certCode}.pdf`, summary: it.quality.map((x) => `${x.key} ${x.value}%`).join(' · '), time: 'Vừa xong' }],
+      ...t, messages: [...t.messages, { id: `f-${Date.now()}`, from: 'me', type: 'file', fileName: `COA_${it.cat}_${it.certCode}.pdf`, summary: it.quality.map((x) => `${tr.qual[x.k] || x.k} ${x.value}%`).join(' · '), timeKey: 'justNow' }],
     } : t)));
-    showToast('Đã gửi phiếu kiểm định mẫu');
+    showToast(tr.coaSent);
   };
 
   const LangPill = () => (
@@ -752,11 +1220,11 @@ export default function App() {
         ) : (
           <View>
             <T bold style={{ fontSize: 12, color: C.mute, marginBottom: 5 }}>{tr.fullName}</T>
-            <TextInput value={regName} onChangeText={setRegName} placeholder="VD: Trần Minh Tâm" placeholderTextColor={C.mute} style={st.modalInput} />
+            <TextInput value={regName} onChangeText={setRegName} placeholder={tr.namePh} placeholderTextColor={C.mute} style={st.modalInput} />
             <T bold style={{ fontSize: 12, color: C.mute, marginTop: 10, marginBottom: 5 }}>{tr.phoneOrEmail}</T>
             <TextInput value={regId} onChangeText={setRegId} autoCapitalize="none" placeholder="0901 234 567" placeholderTextColor={C.mute} style={st.modalInput} />
             <T bold style={{ fontSize: 12, color: C.mute, marginTop: 10, marginBottom: 5 }}>{tr.password}</T>
-            <TextInput value={regPass} onChangeText={setRegPass} secureTextEntry placeholder="Tối thiểu 4 ký tự" placeholderTextColor={C.mute} style={st.modalInput} />
+            <TextInput value={regPass} onChangeText={setRegPass} secureTextEntry placeholder={tr.passPh} placeholderTextColor={C.mute} style={st.modalInput} />
             <T bold style={{ fontSize: 12, color: C.mute, marginTop: 11, marginBottom: 6 }}>{tr.pickRole}</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {ROLES.map((r) => (
@@ -772,7 +1240,7 @@ export default function App() {
       </Card>
 
       <Btn title={tr.quickDemo} alt onPress={handleQuickDemo} style={{ marginTop: 4 }} />
-      <DemoFootnote text="Tài khoản mẫu: demo@strawvolution.vn / 123456 · Bước 2 sẽ nối Supabase Auth." />
+      <DemoFootnote text={tr.authFoot} />
     </View>
   );
 
@@ -802,8 +1270,8 @@ export default function App() {
                   <T h style={{ fontSize: 15 }}>{r.id}. {tr.roles[r.id]}</T>
                   <T style={{ fontSize: 11.5, color: C.mute }}>{r.english}</T>
                 </View>
-                <T style={{ fontSize: 12.5, color: C.mute, marginTop: 2 }}>{r.shortDesc}</T>
-                <T style={{ fontSize: 11.5, color: C.forest, marginTop: 3 }}>{r.connections}</T>
+                <T style={{ fontSize: 12.5, color: C.mute, marginTop: 2 }}>{tr.roleInfo[r.id].desc}</T>
+                <T style={{ fontSize: 11.5, color: C.forest, marginTop: 3 }}>{tr.roleInfo[r.id].conn}</T>
               </View>
               <View style={[st.radio, active && { borderColor: C.forest, backgroundColor: C.forest }]}>
                 {active ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} /> : null}
@@ -823,7 +1291,7 @@ export default function App() {
     const nodes = { A: { x: 56, y: 54 }, B: { x: 264, y: 54 }, C: { x: 264, y: 214 }, D: { x: 56, y: 214 } };
     return (
       <View>
-        <Header title={tr.loopTitle} sub="Chạm A, B, C, D để xem chi tiết" onBack={() => go('home', 'home')} />
+        <Header title={tr.loopTitle} sub={tr.loopSub} onBack={() => go('home', 'home')} />
         <Card style={{ alignItems: 'center', paddingVertical: 14 }}>
           <View style={[st.loopCanvas, { height: 270 }]}>
             {/* Trên: A → B và B → A */}
@@ -878,32 +1346,32 @@ export default function App() {
         </Card>
 
         <Card>
-          <T h style={{ fontSize: 14.5, marginBottom: 8 }}>Bật / tắt các nhánh linh hoạt</T>
+          <T h style={{ fontSize: 14.5, marginBottom: 8 }}>{tr.loopToggleTitle}</T>
           <View style={st.switchRow}>
-            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>B → A · Trả sợi/bã về nông dân</T><T style={{ fontSize: 11.5, color: C.mute }}>Hoàn trả bã mía ủ phân, giữ ẩm gốc mía.</T></View>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>{tr.bBA}</T><T style={{ fontSize: 11.5, color: C.mute }}>{tr.bBADesc}</T></View>
             <Switch value={branchBA} onValueChange={setBranchBA} trackColor={{ false: C.line, true: '#DFC58B' }} thumbColor={branchBA ? C.gold : '#fff'} />
           </View>
           <View style={[st.switchRow, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 9, marginTop: 9 }]}>
-            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>A ⇄ D · Bán thẳng & hoàn trả hữu cơ</T><T style={{ fontSize: 11.5, color: C.mute }}>D mua trực tiếp từ A và trả vỏ bã mía về lại A.</T></View>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>{tr.bAD}</T><T style={{ fontSize: 11.5, color: C.mute }}>{tr.bADDesc}</T></View>
             <Switch value={branchAD} onValueChange={setBranchAD} trackColor={{ false: C.line, true: '#B8D4B0' }} thumbColor={branchAD ? C.forest : '#fff'} />
           </View>
           <View style={[st.switchRow, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 9, marginTop: 9 }]}>
-            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>B → D · Giao thẳng tới người tiêu dùng</T><T style={{ fontSize: 11.5, color: C.mute }}>Điểm bán/thu mua cung cấp trực tiếp cho D.</T></View>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>{tr.bBD}</T><T style={{ fontSize: 11.5, color: C.mute }}>{tr.bBDDesc}</T></View>
             <Switch value={branchBD} onValueChange={setBranchBD} trackColor={{ false: C.line, true: '#DFC58B' }} thumbColor={branchBD ? C.gold : '#fff'} />
           </View>
           <View style={[st.switchRow, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 9, marginTop: 9 }]}>
-            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>C → A · Nhà sản xuất trả phụ phẩm về A</T><T style={{ fontSize: 11.5, color: C.mute }}>Phụ phẩm chế biến quay vòng về nông trại A.</T></View>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>{tr.bCA}</T><T style={{ fontSize: 11.5, color: C.mute }}>{tr.bCADesc}</T></View>
             <Switch value={branchCA} onValueChange={setBranchCA} trackColor={{ false: C.line, true: '#C8BFE6' }} thumbColor={branchCA ? C.purple : '#fff'} />
           </View>
         </Card>
 
         <Card>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-            <T h style={{ fontSize: 15 }}>{r.id} · {tr.roles[r.id]}</T><Tag label={`${r.demoCount} (mẫu)`} />
+            <T h style={{ fontSize: 15 }}>{r.id} · {tr.roles[r.id]}</T><Tag label={`${tr.roleInfo[r.id].count} (${tr.sampleLbl})`} />
           </View>
-          <T style={{ fontSize: 12.5, color: C.mute }}>{r.shortDesc}</T>
-          <T style={{ fontSize: 12.5, marginTop: 6 }}><T bold style={{ fontSize: 12.5 }}>Đầu ra: </T>{r.provides}</T>
-          <T style={{ fontSize: 12.5, marginTop: 4 }}><T bold style={{ fontSize: 12.5 }}>Đầu vào: </T>{r.receives}</T>
+          <T style={{ fontSize: 12.5, color: C.mute }}>{tr.roleInfo[r.id].desc}</T>
+          <T style={{ fontSize: 12.5, marginTop: 6 }}><T bold style={{ fontSize: 12.5 }}>{tr.outputLbl}</T>{tr.roleInfo[r.id].provides}</T>
+          <T style={{ fontSize: 12.5, marginTop: 4 }}><T bold style={{ fontSize: 12.5 }}>{tr.inputLbl}</T>{tr.roleInfo[r.id].receives}</T>
         </Card>
         <DemoFootnote text={tr.demoFoot} />
       </View>
@@ -955,15 +1423,15 @@ export default function App() {
               <View style={st.sketchWell}><SketchIcon name="truck" size={22} color={C.forest} /></View>
               <View style={{ flex: 1, marginLeft: 10 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <T h style={{ fontSize: 14 }}>Đơn {activeOrder.id}</T>
-                  <Tag label={activeOrder.status} tone={activeOrder.step === 4 ? 'green' : 'gold'} />
+                  <T h style={{ fontSize: 14 }}>{tr.orderPrefix} {activeOrder.id}</T>
+                  <Tag label={tr.orderFilters[activeOrder.statusKey]} tone={activeOrder.step === 4 ? 'green' : 'gold'} />
                 </View>
-                <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{activeOrder.product} · {activeOrder.qtyLabel}</T>
+                <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{tr.cats[activeOrder.cat]} · {activeOrder.qtyTons ? `${activeOrder.qtyTons} ${tr.tonUnit}` : fmtQty(activeOrder.qtyKg, tr.tonUnit)}</T>
               </View>
             </View>
             <View style={st.progressTrack}><View style={[st.progressFill, { width: `${(activeOrder.step / 4) * 100}%` }]} /></View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <T style={{ fontSize: 11.5, color: C.mute }}>{activeOrder.eta}</T>
+              <T style={{ fontSize: 11.5, color: C.mute }}>{tr[activeOrder.etaKey]}</T>
               <T bold style={{ fontSize: 11.5, color: C.forest }}>{tr.viewMapTruck}</T>
             </View>
           </Card>
@@ -978,9 +1446,9 @@ export default function App() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {items.map((it) => (
             <Card key={it.id} onPress={() => openItem(it.id)} style={{ width: 196, marginRight: 10, padding: 11 }}>
-              <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={82} label={`Sẵn ${it.stockTons} tấn`} />
-              <T h style={{ fontSize: 14.5, marginTop: 9 }}>{it.name}</T>
-              <T bold style={{ color: C.forest, fontSize: 13.5, marginTop: 2 }}>{fmt(it.lo)} – {fmt(it.hi)}đ/kg</T>
+              <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={82} label={`${tr.readyStock} ${it.stockTons} ${tr.tonUnit}`} />
+              <T h style={{ fontSize: 14.5, marginTop: 9 }}>{tr.cats[it.cat]}</T>
+              <T bold style={{ color: C.forest, fontSize: 13.5, marginTop: 2 }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
               <T numberOfLines={1} style={{ fontSize: 11.5, color: C.mute, marginTop: 3 }}>{it.seller}</T>
               <T style={{ fontSize: 11, color: C.mute, marginTop: 1 }}>{it.location} · ★ {it.rating}</T>
             </Card>
@@ -991,7 +1459,7 @@ export default function App() {
           <View style={[st.sketchWell, { backgroundColor: C.surface }]}><SketchIcon name="loop" size={22} color={C.forest} /></View>
           <View style={{ flex: 1, marginLeft: 11 }}>
             <T h style={{ fontSize: 14 }}>{tr.loopTitle}</T>
-            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>Nhánh linh hoạt B→A, A⇄D, B→D và C→A</T>
+            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{tr.loopHomeSub}</T>
           </View>
           <T bold style={{ fontSize: 18, color: C.mute }}>›</T>
         </Card>
@@ -1003,11 +1471,11 @@ export default function App() {
   const renderMarket = () => {
     const filtered = items.filter((it) => {
       const q = query.trim().toLowerCase();
-      return (cat === 'all' || it.cat === cat) && (!q || it.name.toLowerCase().includes(q) || it.seller.toLowerCase().includes(q) || it.location.toLowerCase().includes(q));
+      return (cat === 'all' || it.cat === cat) && (!q || (tr.cats[it.cat] || '').toLowerCase().includes(q) || it.seller.toLowerCase().includes(q) || it.location.toLowerCase().includes(q));
     });
     return (
       <View>
-        <Header title={tr.marketTitle} sub="Giá tham khảo bán lẻ (đ/kg)" onBack={() => go('home', 'home')}
+        <Header title={tr.marketTitle} sub={tr.marketSub} onBack={() => go('home', 'home')}
           right={<Pressable onPress={() => setSellOpen(true)} style={[st.iconBtn, { backgroundColor: C.forest, borderColor: C.forest }]}><T bold style={{ fontSize: 20, color: '#fff', lineHeight: 22 }}>+</T></Pressable>} />
         <View style={st.searchInputBox}>
           <SketchIcon name="search" size={17} color={C.mute} />
@@ -1016,7 +1484,7 @@ export default function App() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {CATEGORIES.map((c) => (
             <Pressable key={c.id} onPress={() => setCat(c.id)} style={[st.chip, cat === c.id && st.chipActive]}>
-              <T bold style={{ fontSize: 12.5, color: cat === c.id ? '#fff' : C.ink }}>{c.label}</T>
+              <T bold style={{ fontSize: 12.5, color: cat === c.id ? '#fff' : C.ink }}>{tr.cats[c.id]}</T>
             </Pressable>
           ))}
         </ScrollView>
@@ -1025,14 +1493,14 @@ export default function App() {
             <Pressable onPress={() => openItem(it.id)} style={{ flexDirection: 'row' }}>
               <MaterialThumb swatch={it.swatch} icon={it.icon} />
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>{it.name}</T><Tag label={`${it.stockTons} tấn`} tone="green" /></View>
-                <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{it.subtitle} · {it.location}</T>
-                <T bold style={{ color: C.forest, fontSize: 14.5, marginTop: 5 }}>{fmt(it.lo)} – {fmt(it.hi)}đ/kg</T>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>{tr.cats[it.cat]}</T><Tag label={`${it.stockTons} ${tr.tonUnit}`} tone="green" /></View>
+                <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{it.customPost ? tr.demoPostSub : tr.itemSubs[it.cat]} · {it.location}</T>
+                <T bold style={{ color: C.forest, fontSize: 14.5, marginTop: 5 }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
               </View>
             </Pressable>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: C.line }}>
               <T style={{ flex: 1, fontSize: 12, color: C.mute }}>{it.seller} · ★ {it.rating}</T>
-              <Btn alt title="Xem lô" onPress={() => openItem(it.id)} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12, marginRight: 6 }} />
+              <Btn alt title={tr.viewLot} onPress={() => openItem(it.id)} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12, marginRight: 6 }} />
               <Btn title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12 }} />
             </View>
           </Card>
@@ -1042,17 +1510,17 @@ export default function App() {
           <View style={st.modalBg}>
             <View style={st.modalCard}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}><T h style={{ fontSize: 17 }}>{tr.scSell}</T><Pressable onPress={() => setSellOpen(false)}><T bold style={{ fontSize: 19 }}>✕</T></Pressable></View>
-              <T style={{ fontSize: 12, color: C.mute, marginBottom: 10 }}>Lưu tạm để dùng thử (Bước 2 sẽ nối Supabase).</T>
+              <T style={{ fontSize: 12, color: C.mute, marginBottom: 10 }}>{tr.sellNote}</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-                {['Bã mía ẩm', 'Bã mía khô', 'Bã mía lên men'].map((n) => (
-                  <Pressable key={n} onPress={() => setNewName(n)} style={[st.chip, { marginRight: 0 }, newName === n && st.chipActive]}>
-                    <T bold style={{ fontSize: 12, color: newName === n ? '#fff' : C.ink }}>{n}</T>
+                {['wet', 'dry', 'fermented'].map((ck) => (
+                  <Pressable key={ck} onPress={() => setNewCat(ck)} style={[st.chip, { marginRight: 0 }, newCat === ck && st.chipActive]}>
+                    <T bold style={{ fontSize: 12, color: newCat === ck ? '#fff' : C.ink }}>{tr.cats[ck]}</T>
                   </Pressable>
                 ))}
               </View>
-              <T bold style={{ fontSize: 12, marginBottom: 4 }}>Sản lượng (tấn)</T>
+              <T bold style={{ fontSize: 12, marginBottom: 4 }}>{tr.volTonsLbl}</T>
               <TextInput value={newTons} onChangeText={setNewTons} keyboardType="numeric" style={st.modalInput} />
-              <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>Tỉnh / Khu vực</T>
+              <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>{tr.locLbl}</T>
               <TextInput value={newLoc} onChangeText={setNewLoc} style={st.modalInput} />
               <Btn title={tr.scSell} onPress={publishListing} style={{ marginTop: 14 }} />
             </View>
@@ -1066,33 +1534,33 @@ export default function App() {
     const it = selectedItem;
     return (
       <View>
-        <Header title={it.name} sub={it.seller} onBack={() => go('market', 'home')} />
-        <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={138} label={`${it.name} · ${it.location}`} />
+        <Header title={tr.cats[it.cat]} sub={it.seller} onBack={() => go('market', 'home')} />
+        <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={138} label={`${tr.cats[it.cat]} · ${it.location}`} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginVertical: 12 }}>
           <View style={{ flex: 1, marginRight: 8 }}>
-            <T h style={{ fontSize: 21, color: C.forest }}>{fmt(it.lo)} – {fmt(it.hi)}đ/kg</T>
+            <T h style={{ fontSize: 21, color: C.forest }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
             <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{tr.refPriceNote}</T>
           </View>
-          <Tag label={`Còn ${it.stockTons} tấn`} tone="green" />
+          <Tag label={`${tr.leftStock} ${it.stockTons} ${tr.tonUnit}`} tone="green" />
         </View>
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><SketchIcon name="shield" size={18} color={C.forest} /><T h style={{ fontSize: 14.5 }}>Phiếu kiểm định chất lượng</T></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><SketchIcon name="shield" size={18} color={C.forest} /><T h style={{ fontSize: 14.5 }}>{tr.coaTitle}</T></View>
             <Tag label={it.certCode} />
           </View>
           {it.quality.map((q) => (
-            <View key={q.key} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T style={{ fontSize: 13 }}>{q.key}</T><T style={{ fontSize: 12.5, color: C.mute }}>Chuẩn {q.standard} · <T bold>{q.value}%</T></T></View>
+            <View key={q.k} style={{ paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T style={{ fontSize: 13 }}>{tr.qual[q.k]}</T><T style={{ fontSize: 12.5, color: C.mute }}>{tr.stdLbl} {q.standard} · <T bold>{q.value}%</T></T></View>
               <View style={st.progressTrack}><View style={[st.progressFill, { width: `${q.pct}%` }]} /></View>
             </View>
           ))}
         </Card>
         <Card style={{ marginBottom: 14 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}><T h style={{ fontSize: 14.5 }}>Chọn khối lượng</T><Tag label={fmtQty(qty)} tone="gold" /></View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}><T h style={{ fontSize: 14.5 }}>{tr.pickQty}</T><Tag label={fmtQty(qty, tr.tonUnit)} tone="gold" /></View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {QUANTITIES.map((opt) => (
               <Pressable key={opt.kg} onPress={() => setQty(opt.kg)} style={[st.chip, { marginRight: 0 }, qty === opt.kg && st.chipActive]}>
-                <T bold style={{ fontSize: 12.5, color: qty === opt.kg ? '#fff' : C.ink }}>{opt.label}</T>
+                <T bold style={{ fontSize: 12.5, color: qty === opt.kg ? '#fff' : C.ink }}>{fmtQty(opt.kg, tr.tonUnit)}</T>
               </Pressable>
             ))}
           </View>
@@ -1103,24 +1571,24 @@ export default function App() {
   };
 
   const renderOrders = () => {
-    const steps = ['Đặt hàng', 'Xác nhận', 'Vận chuyển', 'Hoàn thành'];
-    const filters = ['Tất cả', 'Đang xử lý', 'Đang vận chuyển', 'Hoàn thành'];
-    const list = orders.filter((o) => orderFilter === 'Tất cả' || o.status === orderFilter);
+    const steps = tr.steps;
+    const filters = ['all', 'processing', 'shipping', 'done'];
+    const list = orders.filter((o) => orderFilter === 'all' || o.statusKey === orderFilter);
     return (
       <View>
-        <Header title={tr.ordersTitle} sub={`${orders.length} đơn hàng`} />
+        <Header title={tr.ordersTitle} sub={`${orders.length} ${tr.ordersCount}`} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {filters.map((f) => (
             <Pressable key={f} onPress={() => setOrderFilter(f)} style={[st.chip, orderFilter === f && st.chipActive]}>
-              <T bold style={{ fontSize: 12, color: orderFilter === f ? '#fff' : C.ink }}>{f}</T>
+              <T bold style={{ fontSize: 12, color: orderFilter === f ? '#fff' : C.ink }}>{tr.orderFilters[f]}</T>
             </Pressable>
           ))}
         </ScrollView>
         {list.map((o) => (
           <Card key={o.id}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>Đơn {o.id}</T><Tag label={o.status} tone={o.step === 4 ? 'green' : o.step === 3 ? 'gold' : 'blue'} /></View>
-            <T style={{ fontSize: 13, marginTop: 4 }}>{o.product} · <T bold>{o.qtyLabel}</T></T>
-            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{o.route} · {o.eta}</T>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>{tr.orderPrefix} {o.id}</T><Tag label={tr.orderFilters[o.statusKey]} tone={o.step === 4 ? 'green' : o.step === 3 ? 'gold' : 'blue'} /></View>
+            <T style={{ fontSize: 13, marginTop: 4 }}>{tr.cats[o.cat]} · <T bold>{o.qtyTons ? `${o.qtyTons} ${tr.tonUnit}` : fmtQty(o.qtyKg, tr.tonUnit)}</T></T>
+            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{o.route} · {tr[o.etaKey]}</T>
             <View style={{ flexDirection: 'row', marginTop: 14 }}>
               {steps.map((s, k) => (
                 <View key={s} style={{ flex: 1, alignItems: 'center' }}>
@@ -1132,7 +1600,7 @@ export default function App() {
               ))}
             </View>
             <View style={{ flexDirection: 'row', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line, gap: 8 }}>
-              {o.step < 4 ? <Btn alt title="Cập nhật bước tiếp" onPress={() => advanceOrder(o.id)} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />
+              {o.step < 4 ? <Btn alt title={tr.advanceStep} onPress={() => advanceOrder(o.id)} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />
                 : <Btn alt title={tr.tabMap} onPress={() => go('map', 'map')} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />}
               <Btn title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 38, paddingVertical: 7, paddingHorizontal: 14 }} />
             </View>
@@ -1147,7 +1615,7 @@ export default function App() {
     const th = threads.find((t) => t.id === threadId) || threads[0];
     return (
       <View>
-        <Header title={tr.chatTitle} sub={`${th.name} · ${th.online ? 'Đang hoạt động' : 'Ngoại tuyến'}`} />
+        <Header title={tr.chatTitle} sub={`${th.name} · ${th.online ? tr.online : tr.offline}`} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
           {threads.map((t) => (
             <Pressable key={t.id} onPress={() => setThreadId(t.id)} style={[st.chip, t.id === th.id && st.chipActive]}>
@@ -1167,15 +1635,15 @@ export default function App() {
               </View>
             ) : (
               <View key={m.id} style={[st.bubble, m.from === 'me' ? st.bubbleMe : st.bubbleThem]}>
-                <T style={{ fontSize: 13.5, lineHeight: 19 }}>{m.text}</T>
-                <T style={{ fontSize: 10, color: C.mute, alignSelf: 'flex-end', marginTop: 3 }}>{m.time}</T>
+                <T style={{ fontSize: 13.5, lineHeight: 19 }}>{m.msgKey ? (m.msgKey === 'autoReply' ? tr.autoReply : tr.chatDemo[m.msgKey]) : m.text}</T>
+                <T style={{ fontSize: 10, color: C.mute, alignSelf: 'flex-end', marginTop: 3 }}>{m.timeKey ? tr[m.timeKey] : m.time}</T>
               </View>
             )
           )}
         </Card>
-        <Pressable onPress={sendCert} style={st.certBtn}><SketchIcon name="doc" size={16} color={C.forest} /><T bold style={{ fontSize: 12.5, color: C.forest, marginLeft: 6 }}>Đính kèm phiếu kiểm định mẫu (PDF)</T></Pressable>
+        <Pressable onPress={sendCert} style={st.certBtn}><SketchIcon name="doc" size={16} color={C.forest} /><T bold style={{ fontSize: 12.5, color: C.forest, marginLeft: 6 }}>{tr.attachCoa}</T></Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={sendMsg} placeholder="Nhập tin nhắn…" placeholderTextColor={C.mute} style={st.chatInput} />
+          <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={sendMsg} placeholder={tr.msgPh} placeholderTextColor={C.mute} style={st.chatInput} />
           <Pressable onPress={sendMsg} style={st.sendBtn}><SketchIcon name="send" size={18} color="#fff" /></Pressable>
         </View>
         <DemoFootnote text={tr.demoFoot} />
@@ -1239,7 +1707,7 @@ export default function App() {
     const tiles = [];
     for (let tx = Math.floor(originX / TILE_SIZE); tx <= Math.floor((originX + MAP_W) / TILE_SIZE); tx++) {
       for (let ty = Math.floor(originY / TILE_SIZE); ty <= Math.floor((originY + MAP_H) / TILE_SIZE); ty++) {
-        tiles.push({ key: `${mapZoom}-${tx}-${ty}-${satellite ? 'y' : 'm'}`, left: tx * TILE_SIZE - originX, top: ty * TILE_SIZE - originY, uri: getTileUrl(tx, ty, mapZoom, satellite) });
+        tiles.push({ key: `${mapZoom}-${tx}-${ty}-${satellite ? 'y' : 'm'}-${tr.mapHl}`, left: tx * TILE_SIZE - originX, top: ty * TILE_SIZE - originY, uri: getTileUrl(tx, ty, mapZoom, satellite, tr.mapHl) });
       }
     }
 
@@ -1252,17 +1720,17 @@ export default function App() {
       <View>
         <Header
           title={tr.mapTitle}
-          sub={mapMode === 'my' ? `${myOrg.name} · ${visibleTrucks.length} xe của bạn` : `${visibleFacs.length - 1} đối tác quanh khu vực`}
+          sub={mapMode === 'my' ? `${myOrg.name} · ${visibleTrucks.length} ${tr.mapMySub}` : `${visibleFacs.length - 1} ${tr.mapFindSub}`}
           onBack={() => go('home', 'home')}
         />
 
-        {/* 2 chế độ: Đơn của tôi (bảo mật riêng tư) | Tìm đối tác kết nối */}
+        {/* 2 chế độ: Đơn của tôi (bảo mật riêng tư) | {tr.mapFindTab} */}
         <View style={st.segWrap}>
           <Pressable onPress={() => { setMapMode('my'); setSelectedMapItem(null); }} style={[st.segItem, mapMode === 'my' && { backgroundColor: C.forest }]}>
-            <T bold style={{ fontSize: 12.5, color: mapMode === 'my' ? '#fff' : C.ink }}>Đơn của tôi ({myRoutes.length})</T>
+            <T bold style={{ fontSize: 12.5, color: mapMode === 'my' ? '#fff' : C.ink }}>{tr.mapMyTab} ({myRoutes.length})</T>
           </Pressable>
           <Pressable onPress={() => { setMapMode('find'); setSelectedMapItem(null); }} style={[st.segItem, mapMode === 'find' && { backgroundColor: C.forest }]}>
-            <T bold style={{ fontSize: 12.5, color: mapMode === 'find' ? '#fff' : C.ink }}>Tìm đối tác kết nối</T>
+            <T bold style={{ fontSize: 12.5, color: mapMode === 'find' ? '#fff' : C.ink }}>{tr.mapFindTab}</T>
           </Pressable>
         </View>
 
@@ -1270,8 +1738,8 @@ export default function App() {
           <SketchIcon name="shield" size={14} color={C.forest} stroke={1.8} />
           <T style={{ fontSize: 11.5, color: C.mute, marginLeft: 6, flex: 1 }}>
             {mapMode === 'my'
-              ? `Bảo mật riêng tư · Chỉ hiện lộ trình của ${myOrg.name} (${role}), ẩn tuyến của doanh nghiệp khác.`
-              : `Chạm vào từng cơ sở trên bản đồ để xem vị trí và kết nối (không lộ lộ trình xe của bên khác).`}
+              ? `${tr.mapPrivNote} ${myOrg.name} (${role}), ${tr.mapPrivTail}`
+              : tr.mapFindNote}
           </T>
         </View>
 
@@ -1279,7 +1747,7 @@ export default function App() {
         {mapMode === 'my' ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
             <Pressable onPress={() => setMapRoute('ALL')} style={[st.chip, mapRoute === 'ALL' && st.chipActive]}>
-              <T bold style={{ fontSize: 12, color: mapRoute === 'ALL' ? '#fff' : C.ink }}>Tất cả đơn của tôi ({myRoutes.length})</T>
+              <T bold style={{ fontSize: 12, color: mapRoute === 'ALL' ? '#fff' : C.ink }}>{tr.allMyOrders} ({myRoutes.length})</T>
             </Pressable>
             {myRoutes.map((r) => (
               <Pressable key={r.id} onPress={() => setMapRoute(r.id)} style={[st.chip, mapRoute === r.id && st.chipActive]}>
@@ -1289,7 +1757,7 @@ export default function App() {
           </ScrollView>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
-            {[['ALL', 'Tất cả đối tác'], ['A', 'Nông dân (A)'], ['B', 'Thu mua (B)'], ['C', 'Nhà sản xuất (C)'], ['D', 'Điểm bán (D)']].map(([k, lb]) => (
+            {[['ALL', tr.allPartners], ['A', `${tr.roles.A} (A)`], ['B', `${tr.roles.B} (B)`], ['C', `${tr.roles.C} (C)`], ['D', `${tr.roles.D} (D)`]].map(([k, lb]) => (
               <Pressable key={k} onPress={() => setPartnerFilter(k)} style={[st.chip, partnerFilter === k && st.chipActive]}>
                 <T bold style={{ fontSize: 12, color: partnerFilter === k ? '#fff' : C.ink }}>{lb}</T>
               </Pressable>
@@ -1315,7 +1783,7 @@ export default function App() {
                 <SketchIcon name="map" size={18} color={C.forest} />
                 <View style={{ flex: 1, marginLeft: 8 }}>
                   <T bold numberOfLines={1} style={{ fontSize: 11.5 }}>{selectedPartner.name} ({selectedPartner.role})</T>
-                  <T numberOfLines={1} style={{ fontSize: 10.5, color: C.mute }}>{selectedPartner.area} · {selectedPartner.stats}</T>
+                  <T numberOfLines={1} style={{ fontSize: 10.5, color: C.mute }}>{selectedPartner.area} · {tr.facStats[selectedPartner.id]}</T>
                 </View>
               </View>
             ) : null}
@@ -1351,11 +1819,11 @@ export default function App() {
                 <Pressable key={f.id} onPress={() => setSelectedMapItem({ type: 'fac', data: f })} style={{ position: 'absolute', left: p.x - 50, top: p.y - 17, width: 100, alignItems: 'center', zIndex: isMine || isPick || isFrom || isTo ? 25 : 10 }}>
                   {isMine ? (
                     <View style={{ backgroundColor: C.ink, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1, marginBottom: 2 }}>
-                      <T bold style={{ fontSize: 8.5, color: '#fff' }}>Cơ sở của bạn</T>
+                      <T bold style={{ fontSize: 8.5, color: '#fff' }}>{tr.yourFac}</T>
                     </View>
                   ) : isFrom || isTo ? (
                     <View style={{ backgroundColor: isFrom ? C.forest : C.blue, borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1, marginBottom: 2 }}>
-                      <T bold style={{ fontSize: 8.5, color: '#fff' }}>{isFrom ? 'Lấy hàng' : 'Giao đến'}</T>
+                      <T bold style={{ fontSize: 8.5, color: '#fff' }}>{isFrom ? tr.pickup : tr.dropoff}</T>
                     </View>
                   ) : null}
                   <View style={[st.mapPin, { backgroundColor: f.color, borderColor: isPick ? C.ink : '#fff', borderWidth: isPick ? 3 : 2 }]}>
@@ -1390,19 +1858,19 @@ export default function App() {
             <View style={{ position: 'absolute', right: 8, bottom: 10, gap: 6, zIndex: 40 }}>
               <Pressable onPress={() => setMapZoom((z) => Math.min(11, z + 1))} style={st.mapCtrlBtn}><T bold style={{ fontSize: 16 }}>+</T></Pressable>
               <Pressable onPress={() => setMapZoom((z) => Math.max(8, z - 1))} style={st.mapCtrlBtn}><T bold style={{ fontSize: 16 }}>−</T></Pressable>
-              <Pressable onPress={() => setSatellite((s) => !s)} style={[st.mapCtrlBtn, satellite && { backgroundColor: C.forest, borderColor: C.forest }]}><T bold style={{ fontSize: 9.5, color: satellite ? '#fff' : C.ink }}>{satellite ? 'BĐ' : 'VT'}</T></Pressable>
+              <Pressable onPress={() => setSatellite((s) => !s)} style={[st.mapCtrlBtn, satellite && { backgroundColor: C.forest, borderColor: C.forest }]}><T bold style={{ fontSize: 9.5, color: satellite ? '#fff' : C.ink }}>{satellite ? tr.roadShort : tr.satShort}</T></Pressable>
             </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8, paddingHorizontal: 4 }}>
-            <T style={{ fontSize: 11.5, color: C.mute }}>{satellite ? 'Ảnh vệ tinh' : 'Bản đồ đường'} · Zoom {mapZoom}</T>
+            <T style={{ fontSize: 11.5, color: C.mute }}>{satellite ? tr.satView : tr.roadView} · Zoom {mapZoom}</T>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               {mapMode === 'my' ? (
                 <>
-                  <Pressable onPress={() => setMoving((m) => !m)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5, color: C.forest }}>{moving ? 'Tạm dừng' : 'Tiếp tục'}</T></Pressable>
-                  {focusedRoute ? <Pressable onPress={() => Linking.openURL(getGMapDir(focusedRoute))} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>Chỉ đường ↗</T></Pressable> : null}
+                  <Pressable onPress={() => setMoving((m) => !m)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5, color: C.forest }}>{moving ? tr.pause : tr.resume}</T></Pressable>
+                  {focusedRoute ? <Pressable onPress={() => Linking.openURL(getGMapDir(focusedRoute))} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>{tr.dirBtn}</T></Pressable> : null}
                 </>
               ) : selectedPartner && selectedPartner.id !== myOrgId ? (
-                <Pressable onPress={() => openPartnerDir(selectedPartner)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>Chỉ đường tới đối tác ↗</T></Pressable>
+                <Pressable onPress={() => openPartnerDir(selectedPartner)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>{tr.dirPartner}</T></Pressable>
               ) : null}
             </View>
           </View>
@@ -1417,19 +1885,19 @@ export default function App() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><SketchIcon name="truck" size={20} color={C.forest} /><T h style={{ fontSize: 15 }}>{focusedTruck.id} · {focusedTruck.plate}</T></View>
                   <Tag label={focusedTruck.order} tone="gold" />
                 </View>
-                <T style={{ fontSize: 12.5, color: C.mute, marginTop: 4 }}>{focusedTruck.cargo} · Tài xế {focusedTruck.driver}</T>
-                <T style={{ fontSize: 11.5, color: C.forest, marginTop: 2 }}>Tuyến đường: {focusedRoute.via} ({focusedRoute.distance})</T>
+                <T style={{ fontSize: 12.5, color: C.mute, marginTop: 4 }}>{tr.cargo[focusedTruck.cargoKey]} · {tr.driverLbl} {focusedTruck.driver}</T>
+                <T style={{ fontSize: 11.5, color: C.forest, marginTop: 2 }}>{tr.routeLbl} {focusedRoute.via} ({focusedRoute.distance})</T>
                 <View style={st.progressTrack}><View style={[st.progressFill, { width: `${Math.round(focusedProg * 100)}%` }]} /></View>
                 <View style={{ marginTop: 4, gap: 6 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.forest, marginRight: 8 }} /><T style={{ fontSize: 12 }}><T bold style={{ fontSize: 12 }}>Đã lấy hàng: </T>{focusedFrom.name} ({focusedFrom.id})</T></View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.forest }}><T bold style={{ fontSize: 12, color: C.forest }}>Đang chạy ({Math.round(focusedProg * 100)}%): </T>{focusedRoute.via}</T></View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.line, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.mute }}><T bold style={{ fontSize: 12, color: C.ink }}>Dự kiến đến ({focusedTruck.eta}): </T>{focusedTo.name} ({focusedTo.id})</T></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.forest, marginRight: 8 }} /><T style={{ fontSize: 12 }}><T bold style={{ fontSize: 12 }}>{tr.pickedUp}</T>{focusedFrom.name} ({focusedFrom.id})</T></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.forest }}><T bold style={{ fontSize: 12, color: C.forest }}>{tr.inTransit} ({Math.round(focusedProg * 100)}%): </T>{focusedRoute.via}</T></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.line, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.mute }}><T bold style={{ fontSize: 12, color: C.ink }}>{tr.etaArrive} ({focusedTruck.etaTime} {tr.today}): </T>{focusedTo.name} ({focusedTo.id})</T></View>
                 </View>
               </Card>
             ) : null}
 
             <Card>
-              <T h style={{ fontSize: 14, marginBottom: 6 }}>Các chuyến xe của {myOrg.name} ({visibleTrucks.length})</T>
+              <T h style={{ fontSize: 14, marginBottom: 6 }}>{tr.myTrucksTitle} {myOrg.name} ({visibleTrucks.length})</T>
               {visibleTrucks.map((trK) => {
                 const r = MAP_ROUTES.find((x) => x.id === trK.routeId);
                 const prog = Math.round(((trK.start + tick * trK.speed) % 1) * 100);
@@ -1440,7 +1908,7 @@ export default function App() {
                     <View style={{ flex: 1, marginLeft: 10 }}>
                       <T bold style={{ fontSize: 13 }}>{trK.id} ({trK.plate}) · {r?.from} → {r?.to}</T>
                       <T style={{ fontSize: 11.5, color: C.mute }}>{r?.via}</T>
-                      <T style={{ fontSize: 11, color: C.forest }}>{trK.cargo} · Dự kiến {trK.eta}</T>
+                      <T style={{ fontSize: 11, color: C.forest }}>{tr.cargo[trK.cargoKey]} · {tr.etaShort} {trK.etaTime} {tr.today}</T>
                     </View>
                     <Tag label={`${prog}%`} tone={active ? 'gold' : 'green'} />
                   </Pressable>
@@ -1450,7 +1918,7 @@ export default function App() {
           </>
         ) : (
           <Card>
-            <T h style={{ fontSize: 14, marginBottom: 6 }}>Địa điểm đối tác có thể kết nối ({visibleFacs.filter((f) => f.id !== myOrgId).length})</T>
+            <T h style={{ fontSize: 14, marginBottom: 6 }}>{tr.partnersTitle} ({visibleFacs.filter((f) => f.id !== myOrgId).length})</T>
             {visibleFacs.filter((f) => f.id !== myOrgId).map((f) => {
               const active = selectedPartner && selectedPartner.id === f.id;
               return (
@@ -1459,12 +1927,12 @@ export default function App() {
                     <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: f.color, alignItems: 'center', justifyContent: 'center', marginRight: 10 }}><T bold style={{ fontSize: 10.5, color: '#fff' }}>{f.id}</T></View>
                     <View style={{ flex: 1 }}>
                       <T bold style={{ fontSize: 13 }}>{f.name} · {tr.roles[f.role]}</T>
-                      <T style={{ fontSize: 11.5, color: C.mute }}>{f.area} · {f.stats}</T>
+                      <T style={{ fontSize: 11.5, color: C.mute }}>{f.area} · {tr.facStats[f.id]}</T>
                     </View>
                   </View>
                   <View style={{ flexDirection: 'row', gap: 6, marginTop: 8, paddingLeft: 38 }}>
-                    <Btn alt title="Chỉ đường ↗" onPress={() => openPartnerDir(f)} style={{ minHeight: 34, paddingVertical: 5, paddingHorizontal: 11 }} />
-                    <Btn title="Nhắn tin kết nối" onPress={() => go('chat', 'chat')} style={{ minHeight: 34, paddingVertical: 5, paddingHorizontal: 12 }} />
+                    <Btn alt title={tr.dirBtn} onPress={() => openPartnerDir(f)} style={{ minHeight: 34, paddingVertical: 5, paddingHorizontal: 11 }} />
+                    <Btn title={tr.connectChat} onPress={() => go('chat', 'chat')} style={{ minHeight: 34, paddingVertical: 5, paddingHorizontal: 12 }} />
                   </View>
                 </Pressable>
               );
@@ -1478,19 +1946,19 @@ export default function App() {
 
   const renderEsg = () => (
     <View>
-      <Header title={tr.esgTitle} sub="Tác động môi trường & cộng đồng" onBack={() => go('home', 'home')} />
+      <Header title={tr.esgTitle} sub={tr.esgSub} onBack={() => go('home', 'home')} />
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>Bã mía tái sử dụng</T><T h style={{ fontSize: 20, color: C.forest, marginTop: 4 }}>1.260 tấn</T></Card>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>CO₂e ước tính giảm</T><T h style={{ fontSize: 20, color: C.blue, marginTop: 4 }}>945 tấn</T></Card>
+        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgReused}</T><T h style={{ fontSize: 20, color: C.forest, marginTop: 4 }}>1,260 {tr.tonUnit}</T></Card>
+        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgCo2}</T><T h style={{ fontSize: 20, color: C.blue, marginTop: 4 }}>945 {tr.tonUnit}</T></Card>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>Hộ nông dân tham gia</T><T h style={{ fontSize: 20, marginTop: 4 }}>142 hộ</T></Card>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>Nước tiết kiệm</T><T h style={{ fontSize: 20, marginTop: 4 }}>3.200 m³</T></Card>
+        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgFarmers}</T><T h style={{ fontSize: 20, marginTop: 4 }}>142 {tr.farmersUnit}</T></Card>
+        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgWater}</T><T h style={{ fontSize: 20, marginTop: 4 }}>3.200 m³</T></Card>
       </View>
       <Card>
-        <T h style={{ fontSize: 14.5, marginBottom: 14 }}>Điểm E / S / G (thang 100)</T>
+        <T h style={{ fontSize: 14.5, marginBottom: 14 }}>{tr.esgScoreTitle}</T>
         <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-          {[['E', 'Môi trường', 86, C.forest], ['S', 'Xã hội', 79, C.gold], ['G', 'Quản trị', 82, C.blue]].map(([k, vi, sc, col]) => (
+          {[['E', tr.esgE, 86, C.forest], ['S', tr.esgS, 79, C.gold], ['G', tr.esgG, 82, C.blue]].map(([k, vi, sc, col]) => (
             <View key={k} style={{ alignItems: 'center', flex: 1 }}>
               <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 6, borderColor: col, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T h style={{ fontSize: 19 }}>{sc}</T></View>
               <T h style={{ fontSize: 13.5, color: col, marginTop: 6 }}>{k}</T><T style={{ fontSize: 11, color: C.mute }}>{vi}</T>
@@ -1499,8 +1967,8 @@ export default function App() {
         </View>
       </Card>
       <Card>
-        <T h style={{ fontSize: 14.5, marginBottom: 6 }}>Chỉ tiêu tuần hoàn</T>
-        {[['Bã mía không bị đốt bỏ', 91, C.forest], ['Lô hàng có phiếu kiểm định', 84, C.leaf], ['Chuyến xe ghép tải tối ưu', 68, C.gold]].map(([l, p, col]) => (
+        <T h style={{ fontSize: 14.5, marginBottom: 6 }}>{tr.esgTargetsTitle}</T>
+        {[[tr.esgT1, 91, C.forest], [tr.esgT2, 84, C.leaf], [tr.esgT3, 68, C.gold]].map(([l, p, col]) => (
           <View key={l} style={{ marginTop: 9 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T style={{ fontSize: 12.5 }}>{l}</T><T bold style={{ fontSize: 12.5, color: col }}>{p}%</T></View>
             <View style={st.progressTrack}><View style={[st.progressFill, { width: `${p}%`, backgroundColor: col }]} /></View>
@@ -1515,14 +1983,14 @@ export default function App() {
     const active = MONTHLY_VOL[statMonth];
     return (
       <View>
-        <Header title={tr.statsTitle} sub="Sản lượng & cơ cấu đối tác" />
+        <Header title={tr.statsTitle} sub={tr.statsSub} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>Tổng bã mía giao dịch</T><T h style={{ fontSize: 20, color: C.forest, marginVertical: 4 }}>1.260 tấn</T><T style={{ fontSize: 11.5, color: C.forest }}>+18% so với quý trước</T></Card>
-          <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>Số đơn hoàn tất</T><T h style={{ fontSize: 20, marginVertical: 4 }}>48 đơn</T><T style={{ fontSize: 11.5, color: C.forest }}>+25% so với quý trước</T></Card>
+          <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>{tr.statsTotal}</T><T h style={{ fontSize: 20, color: C.forest, marginVertical: 4 }}>1,260 {tr.tonUnit}</T><T style={{ fontSize: 11.5, color: C.forest }}>+18% {tr.statsQoq}</T></Card>
+          <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>{tr.statsOrders}</T><T h style={{ fontSize: 20, marginVertical: 4 }}>48 {tr.statsOrdersUnit}</T><T style={{ fontSize: 11.5, color: C.forest }}>+25% {tr.statsQoq}</T></Card>
         </View>
         <Card>
-          <T h style={{ fontSize: 14.5, marginBottom: 4 }}>Cơ cấu đối tác A–B–C–D</T>
-          {[['A · Nông dân', 28, C.leaf], ['B · Thương lái / Nhà máy', 32, C.gold], ['C · Nhà sản xuất', 20, C.purple], ['D · Người tiêu dùng', 20, C.blue]].map(([l, v, col]) => (
+          <T h style={{ fontSize: 14.5, marginBottom: 4 }}>{tr.statsMixTitle}</T>
+          {[[`A · ${tr.roles.A}`, 28, C.leaf], [`B · ${tr.roles.B}`, 32, C.gold], [`C · ${tr.roles.C}`, 20, C.purple], [`D · ${tr.roles.D}`, 20, C.blue]].map(([l, v, col]) => (
             <View key={l} style={{ marginTop: 9 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T style={{ fontSize: 12.5 }}>{l}</T><T bold style={{ fontSize: 12.5 }}>{v}%</T></View>
               <View style={st.progressTrack}><View style={[st.progressFill, { width: `${v}%`, backgroundColor: col }]} /></View>
@@ -1530,15 +1998,15 @@ export default function App() {
           ))}
         </Card>
         <Card>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 14.5 }}>Sản lượng theo tháng (tấn)</T><Tag label={`${active.month}: ${active.tons} tấn`} tone="gold" /></View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 14.5 }}>{tr.statsMonthTitle}</T><Tag label={`${tr.monthPrefix}${active.m}: ${active.tons} ${tr.tonUnit}`} tone="gold" /></View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 145, marginTop: 12 }}>
             {MONTHLY_VOL.map((m, idx) => (
-              <Pressable key={m.month} onPress={() => setStatMonth(idx)} style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end' }}>
+              <Pressable key={m.m} onPress={() => setStatMonth(idx)} style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end' }}>
                 <T style={{ fontSize: 10.5, color: idx === statMonth ? C.forest : C.mute, marginBottom: 4 }}>{m.tons}</T>
                 <View style={{ flex: 1, width: '100%', paddingHorizontal: 6, justifyContent: 'flex-end' }}>
                   <View style={{ height: `${Math.round((m.tons / 800) * 100)}%`, backgroundColor: idx === statMonth ? C.forest : '#B9CAAE', borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />
                 </View>
-                <T bold={idx === statMonth} style={{ fontSize: 11.5, color: idx === statMonth ? C.forest : C.mute, marginTop: 4 }}>{m.month}</T>
+                <T bold={idx === statMonth} style={{ fontSize: 11.5, color: idx === statMonth ? C.forest : C.mute, marginTop: 4 }}>{tr.monthPrefix}{m.m}</T>
               </Pressable>
             ))}
           </View>
@@ -1584,7 +2052,7 @@ export default function App() {
                       <T style={{ fontSize: 22, marginRight: 12 }}>{l.flag}</T>
                       <View style={{ flex: 1 }}>
                         <T bold={active} style={{ fontSize: 14.5, color: active ? C.forest : C.ink }}>{l.label}</T>
-                        {i === 0 ? <T style={{ fontSize: 11, color: C.mute }}>Ưu tiên mặc định</T> : null}
+                        {i === 0 ? <T style={{ fontSize: 11, color: C.mute }}>{tr.defaultPriority}</T> : null}
                       </View>
                       <View style={[st.radio, active && { borderColor: C.forest, backgroundColor: C.forest }]}>
                         {active ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} /> : null}
@@ -1601,8 +2069,8 @@ export default function App() {
         {view === 'detail' ? (
           <View style={st.stickyBar}>
             <View style={{ flex: 1, marginRight: 8 }}>
-              <T style={{ fontSize: 11, color: C.mute }}>Tạm tính ({fmtQty(qty)}) · Giá tham khảo</T>
-              <T h numberOfLines={1} style={{ fontSize: 14, color: C.forest }}>{fmt(selectedItem.lo * qty)} – {fmt(selectedItem.hi * qty)}đ</T>
+              <T style={{ fontSize: 11, color: C.mute }}>{tr.estLbl} ({fmtQty(qty, tr.tonUnit)}) · {tr.refLbl}</T>
+              <T h numberOfLines={1} style={{ fontSize: 14, color: C.forest }}>{fmt(selectedItem.lo * qty)} – {fmt(selectedItem.hi * qty)} {tr.curShort}</T>
             </View>
             <Btn alt title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 42, paddingHorizontal: 14, marginRight: 8 }} />
             <Btn title={tr.placeOrder} onPress={placeOrder} style={{ minHeight: 42, paddingHorizontal: 16 }} />
