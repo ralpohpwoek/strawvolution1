@@ -8,8 +8,8 @@ import {
   StyleSheet, Platform, StatusBar, Linking,
 } from 'react-native';
 
-// Logo thật của Strawvolution (đã tách nền đen sang trong suốt để đặt trên nền màu bã mía)
-const LOGO_URI = 'data:image/png;base64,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';
+// Logo mới của Strawvolution (đã tách nền đen sang trong suốt để đặt trên nền màu bã mía)
+const LOGO_URI = 'data:image/png;base64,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';
 
 // Bảng màu lấy cảm hứng từ giấy & sợi bã mía tự nhiên
 const C = {
@@ -35,6 +35,145 @@ const F = {
 
 const fmt = (n) => { try { return Number(n).toLocaleString('vi-VN'); } catch { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); } };
 const fmtQty = (kg) => (kg >= 1000 ? `${kg / 1000} tấn` : `${kg} kg`);
+
+// ---------- ĐA NGÔN NGỮ (ƯU TIÊN: TIẾNG VIỆT → ENGLISH → CÁC TIẾNG KHÁC, CÓ LÁ CỜ) ----------
+const LANGS = [
+  { code: 'vi', flag: '🇻🇳', label: 'Tiếng Việt', short: 'VI' },
+  { code: 'en', flag: '🇬🇧', label: 'English', short: 'EN' },
+  { code: 'ja', flag: '🇯🇵', label: '日本語', short: 'JA' },
+  { code: 'ko', flag: '🇰🇷', label: '한국어', short: 'KO' },
+  { code: 'zh', flag: '🇨🇳', label: '中文', short: 'ZH' },
+  { code: 'th', flag: '🇹🇭', label: 'ไทย', short: 'TH' },
+];
+
+const I18N = {
+  vi: {
+    langTitle: 'Chọn ngôn ngữ',
+    login: 'Đăng nhập', register: 'Đăng ký', logout: 'Đăng xuất',
+    phoneOrEmail: 'Số điện thoại hoặc Email', password: 'Mật khẩu', fullName: 'Họ và tên',
+    pickRole: 'Chọn vai trò của bạn', loginBtn: 'Đăng nhập', registerBtn: 'Tạo tài khoản',
+    quickDemo: 'Vào dùng thử nhanh (không cần mật khẩu)',
+    switchRole: 'Đổi bên', roleQuestion: 'Bạn tham gia với vai trò nào?',
+    continueRole: 'Tiếp tục với vai trò', viewLoop: 'Xem sơ đồ tuần hoàn A–B–C–D',
+    searchPh: 'Tìm bã mía ẩm, khô, lên men, khu vực…',
+    scBuy: 'Mua bã mía', scSell: 'Đăng bán', scLoop: 'Vòng A–D', scMap: 'Bản đồ xe',
+    scOrders: 'Đơn hàng', scChat: 'Nhắn tin', scEsg: 'Chỉ số ESG', scStats: 'Thống kê',
+    tabHome: 'Trang chủ', tabOrders: 'Giao dịch', tabMap: 'Bản đồ', tabChat: 'Chat', tabStats: 'Thống kê',
+    newNearYou: 'Mới đăng gần bạn', seeMore: 'Xem thêm ›',
+    refPriceNote: 'Giá tham khảo bán lẻ (đ/kg) · Lấy số lượng lớn thường mềm hơn.',
+    viewMapTruck: 'Xem bản đồ xe ›', marketTitle: 'Sàn bã mía', ordersTitle: 'Giao dịch của tôi',
+    chatTitle: 'Trao đổi đối tác', mapTitle: 'Bản đồ giao hàng', esgTitle: 'Báo cáo ESG', statsTitle: 'Thống kê',
+    loopTitle: 'Chuỗi tuần hoàn A–B–C–D', placeOrder: 'Đặt hàng', chatNow: 'Chat',
+    demoFoot: 'Dữ liệu mẫu (Demo data) · Giá hiển thị là giá tham khảo bán lẻ.',
+    vnOnlyNote: 'Lộ trình mô phỏng theo quốc lộ & cao tốc (Demo data).',
+    roles: { A: 'Nông dân', B: 'Thương lái / Thu mua', C: 'Nhà sản xuất', D: 'Người tiêu dùng' },
+  },
+  en: {
+    langTitle: 'Select Language',
+    login: 'Sign In', register: 'Sign Up', logout: 'Sign Out',
+    phoneOrEmail: 'Phone number or Email', password: 'Password', fullName: 'Full name',
+    pickRole: 'Choose your role', loginBtn: 'Sign In', registerBtn: 'Create Account',
+    quickDemo: 'Quick Demo Access (no password)',
+    switchRole: 'Role', roleQuestion: 'Which role describes you?',
+    continueRole: 'Continue as Role', viewLoop: 'View Circular Loop A–B–C–D',
+    searchPh: 'Search wet, dry, fermented bagasse, province…',
+    scBuy: 'Buy Bagasse', scSell: 'Post Listing', scLoop: 'Loop A–D', scMap: 'Live Map',
+    scOrders: 'Orders', scChat: 'Chat', scEsg: 'ESG Score', scStats: 'Analytics',
+    tabHome: 'Home', tabOrders: 'Orders', tabMap: 'Map', tabChat: 'Chat', tabStats: 'Stats',
+    newNearYou: 'Recent Listings', seeMore: 'See all ›',
+    refPriceNote: 'Retail reference price (VND/kg) · Bulk orders are usually lower.',
+    viewMapTruck: 'Track truck ›', marketTitle: 'Marketplace', ordersTitle: 'My Orders',
+    chatTitle: 'Partner Chat', mapTitle: 'Delivery Map', esgTitle: 'ESG Report', statsTitle: 'Statistics',
+    loopTitle: 'Circular Loop A–B–C–D', placeOrder: 'Place Order', chatNow: 'Chat',
+    demoFoot: 'Demo data · Prices shown are retail reference ranges.',
+    vnOnlyNote: 'Simulated road delivery routes along main highways (Demo data).',
+    roles: { A: 'Farmers', B: 'Vendors / Collectors', C: 'Manufacturers', D: 'Consumers' },
+  },
+  ja: {
+    langTitle: '言語を選択',
+    login: 'ログイン', register: '新規登録', logout: 'ログアウト',
+    phoneOrEmail: '電話番号またはメール', password: 'パスワード', fullName: '氏名',
+    pickRole: '役割を選択', loginBtn: 'ログイン', registerBtn: 'アカウント作成',
+    quickDemo: 'デモをすぐに試す',
+    switchRole: '役割', roleQuestion: 'あなたの役割を選んでください',
+    continueRole: 'この役割で続ける', viewLoop: '循環モデル A–B–C–D を見る',
+    searchPh: 'バガス（湿・乾・発酵）、地域を検索…',
+    scBuy: 'バガス購入', scSell: '出品する', scLoop: '循環A–D', scMap: '配送マップ',
+    scOrders: '注文一覧', scChat: 'チャット', scEsg: 'ESG指標', scStats: '統計',
+    tabHome: 'ホーム', tabOrders: '取引', tabMap: 'マップ', tabChat: 'チャット', tabStats: '統計',
+    newNearYou: '新着出品', seeMore: 'すべて見る ›',
+    refPriceNote: '参考小売価格（VND/kg）・大量購入は割安になります。',
+    viewMapTruck: 'トラックを見る ›', marketTitle: 'マーケット', ordersTitle: '注文履歴',
+    chatTitle: 'パートナーチャット', mapTitle: '配送マップ', esgTitle: 'ESGレポート', statsTitle: '統計',
+    loopTitle: '循環モデル A–B–C–D', placeOrder: '注文する', chatNow: 'チャット',
+    demoFoot: 'デモデータ · 表示価格は参考小売価格です。',
+    vnOnlyNote: '主要道路沿いの配送ルート（デモデータ）。',
+    roles: { A: '農家', B: '集荷・業者', C: '製造工場', D: '消費者' },
+  },
+  ko: {
+    langTitle: '언어 선택',
+    login: '로그인', register: '회원가입', logout: '로그아웃',
+    phoneOrEmail: '전화번호 또는 이메일', password: '비밀번호', fullName: '이름',
+    pickRole: '역할 선택', loginBtn: '로그인', registerBtn: '계정 만들기',
+    quickDemo: '빠른 데모 체험',
+    switchRole: '역할', roleQuestion: '어떤 역할로 참여하시나요?',
+    continueRole: '역할로 계속하기', viewLoop: '순환 모델 A–B–C–D 보기',
+    searchPh: '사탕수수 찌꺼기(습식/건식/발효), 지역 검색…',
+    scBuy: '구매하기', scSell: '판매등록', scLoop: '순환A–D', scMap: '배송지도',
+    scOrders: '주문내역', scChat: '채팅', scEsg: 'ESG 지표', scStats: '통계',
+    tabHome: '홈', tabOrders: '거래', tabMap: '지도', tabChat: '채팅', tabStats: '통계',
+    newNearYou: '최근 등록 매물', seeMore: '더보기 ›',
+    refPriceNote: '참고 소매가(VND/kg) · 대량 구매 시 더 저렴합니다.',
+    viewMapTruck: '배송 차량 보기 ›', marketTitle: '마켓플레이스', ordersTitle: '내 거래',
+    chatTitle: '파트너 채팅', mapTitle: '배송 지도', esgTitle: 'ESG 리포트', statsTitle: '통계',
+    loopTitle: '순환 모델 A–B–C–D', placeOrder: '주문하기', chatNow: '채팅',
+    demoFoot: '데모 데이터 · 표시 가격은 참고용입니다.',
+    vnOnlyNote: '주요 도로 기준 배송 경로 시뮬레이션 (데모 데이터).',
+    roles: { A: '농부', B: '수집·유통사', C: '제조사', D: '소비자' },
+  },
+  zh: {
+    langTitle: '选择语言',
+    login: '登录', register: '注册', logout: '退出登录',
+    phoneOrEmail: '手机号或邮箱', password: '密码', fullName: '姓名',
+    pickRole: '选择您的角色', loginBtn: '登录', registerBtn: '创建账号',
+    quickDemo: '快速体验演示',
+    switchRole: '角色', roleQuestion: '请选择您的参与角色',
+    continueRole: '以该角色继续', viewLoop: '查看 A–B–C–D 循环图',
+    searchPh: '搜索湿/干/发酵蔗渣、地区…',
+    scBuy: '购买蔗渣', scSell: '发布出售', scLoop: '循环A–D', scMap: '物流地图',
+    scOrders: '订单', scChat: '聊天', scEsg: 'ESG指标', scStats: '统计',
+    tabHome: '首页', tabOrders: '交易', tabMap: '地图', tabChat: '聊天', tabStats: '统计',
+    newNearYou: '最新发布', seeMore: '查看全部 ›',
+    refPriceNote: '参考零售价（越南盾/公斤）· 批量采购通常更优惠。',
+    viewMapTruck: '查看运输车辆 ›', marketTitle: '蔗渣交易市场', ordersTitle: '我的交易',
+    chatTitle: '合作伙伴聊天', mapTitle: '配送地图', esgTitle: 'ESG 报告', statsTitle: '数据统计',
+    loopTitle: 'A–B–C–D 循环模型', placeOrder: '立即下单', chatNow: '聊天',
+    demoFoot: '演示数据 · 价格为参考零售区间。',
+    vnOnlyNote: '按公路主干道模拟的配送路线（演示数据）。',
+    roles: { A: '农户', B: '收购商', C: '生产厂家', D: '消费者' },
+  },
+  th: {
+    langTitle: 'เลือกภาษา',
+    login: 'เข้าสู่ระบบ', register: 'สมัครสมาชิก', logout: 'ออกจากระบบ',
+    phoneOrEmail: 'เบอร์โทรหรืออีเมล', password: 'รหัสผ่าน', fullName: 'ชื่อ-นามสกุล',
+    pickRole: 'เลือกบทบาทของคุณ', loginBtn: 'เข้าสู่ระบบ', registerBtn: 'สร้างบัญชี',
+    quickDemo: 'ทดลองใช้งานทันที',
+    switchRole: 'บทบาท', roleQuestion: 'คุณเข้าร่วมในบทบาทใด?',
+    continueRole: 'ดำเนินการต่อด้วยบทบาท', viewLoop: 'ดูแผนภาพวงจร A–B–C–D',
+    searchPh: 'ค้นหากากอ้อยเปียก แห้ง หมัก พื้นที่…',
+    scBuy: 'ซื้อกากอ้อย', scSell: 'ลงขาย', scLoop: 'วงจร A–D', scMap: 'แผนที่รถ',
+    scOrders: 'คำสั่งซื้อ', scChat: 'แชท', scEsg: 'ค่า ESG', scStats: 'สถิติ',
+    tabHome: 'หน้าหลัก', tabOrders: 'รายการ', tabMap: 'แผนที่', tabChat: 'แชท', tabStats: 'สถิติ',
+    newNearYou: 'ลงขายล่าสุด', seeMore: 'ดูทั้งหมด ›',
+    refPriceNote: 'ราคาอ้างอิงปลีก (VND/กก.) · ซื้อจำนวนมากมักถูกกว่า',
+    viewMapTruck: 'ดูตำแหน่งรถ ›', marketTitle: 'ตลาดกากอ้อย', ordersTitle: 'รายการของฉัน',
+    chatTitle: 'แชทคู่ค้า', mapTitle: 'แผนที่จัดส่ง', esgTitle: 'รายงาน ESG', statsTitle: 'สถิติ',
+    loopTitle: 'วงจรหมุนเวียน A–B–C–D', placeOrder: 'สั่งซื้อ', chatNow: 'แชท',
+    demoFoot: 'ข้อมูลตัวอย่าง (Demo data) · ราคาเป็นราคาอ้างอิง',
+    vnOnlyNote: 'เส้นทางจำลองตามถนนสายหลัก (ข้อมูลตัวอย่าง)',
+    roles: { A: 'เกษตรกร', B: 'ผู้รวบรวม', C: 'โรงงานผลิต', D: 'ผู้บริโภค' },
+  },
+};
 
 // ---------- ICON NÉT VẼ TAY MỰC ĐEN (100% PURE REACT NATIVE) ----------
 const SketchIcon = ({ name, size = 22, color = C.ink, stroke = 1.8 }) => {
@@ -190,16 +329,16 @@ const SketchIcon = ({ name, size = 22, color = C.ink, stroke = 1.8 }) => {
 
 const LogoMark = ({ size = 44 }) => (
   <View style={{ width: size, height: size, borderRadius: Math.round(size * 0.24), backgroundColor: C.bagasse, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-    <Image source={{ uri: LOGO_URI }} style={{ width: size * 0.86, height: size * 0.86 }} resizeMode="contain" />
+    <Image source={{ uri: LOGO_URI }} style={{ width: size * 0.88, height: size * 0.88 }} resizeMode="contain" />
   </View>
 );
 
 // ---------- DỮ LIỆU MẪU ----------
 const ROLES = [
-  { id: 'A', title: 'Nông dân', english: 'Farmers', color: '#5D9B45', icon: 'user', shortDesc: 'Cung cấp mía và bã mía sau thu hoạch.', provides: 'Mía cây, bã mía ẩm tại ruộng', receives: 'Thu nhập, sợi/phân hữu cơ hoàn trả từ B', connections: 'Giao cho B · Bán thẳng cho D', demoCount: '142 hộ' },
-  { id: 'B', title: 'Thương lái / Thu mua', english: 'Vendors', color: '#C89435', icon: 'truck', shortDesc: 'Thu gom, phân loại, sơ chế và phân phối bã mía.', provides: 'Bã mía ẩm, khô, lên men có kiểm định', receives: 'Bã mía tươi từ hộ nông dân A', connections: 'Giao cho C · Trả sợi về A', demoCount: '38 đơn vị' },
-  { id: 'C', title: 'Nhà sản xuất', english: 'Manufacturers', color: '#6B56A8', icon: 'factory', shortDesc: 'Ép bã mía thành hộp, ly, giấy và vật liệu sinh học.', provides: 'Bao bì, khay, viên nén, sản phẩm xanh', receives: 'Bã mía chuẩn hoá từ B', connections: 'Nhận từ B · Phân phối tới D', demoCount: '24 nhà máy' },
-  { id: 'D', title: 'Người tiêu dùng', english: 'Consumers', color: '#2F6DA8', icon: 'bag', shortDesc: 'Mua sản phẩm sinh học từ bã mía thay thế nhựa.', provides: 'Đơn đặt hàng & phản hồi sử dụng', receives: 'Sản phẩm từ C hoặc mua thẳng từ A', connections: 'Mua từ C · Mua thẳng từ A', demoCount: '1.280+ KH' },
+  { id: 'A', english: 'Farmers', color: '#5D9B45', icon: 'user', shortDesc: 'Cung cấp mía và bã mía sau thu hoạch.', provides: 'Mía cây, bã mía ẩm cho B & bán thẳng cho D', receives: 'Sợi/phân hữu cơ hoàn trả từ B, C và D', connections: 'A ⇄ B · A ⇄ D · Nhận hoàn trả C → A', demoCount: '142 hộ' },
+  { id: 'B', english: 'Vendors', color: '#C89435', icon: 'truck', shortDesc: 'Thu gom, phân loại, sơ chế và phân phối bã mía.', provides: 'Bã mía cho C · Giao thẳng cho D · Trả sợi về A', receives: 'Mía & bã mía tươi từ nông dân A', connections: 'A ⇄ B · Giao B → C & B → D', demoCount: '38 đơn vị' },
+  { id: 'C', english: 'Manufacturers', color: '#6B56A8', icon: 'factory', shortDesc: 'Ép bã mía thành hộp, ly, giấy và vật liệu sinh học.', provides: 'Sản phẩm xanh cho D · Phụ phẩm hữu cơ trả về A', receives: 'Bã mía chuẩn hoá từ B', connections: 'Nhận B → C · Giao C → D · Hoàn trả C → A', demoCount: '24 nhà máy' },
+  { id: 'D', english: 'Consumers', color: '#2F6DA8', icon: 'bag', shortDesc: 'Mua sản phẩm xanh từ C, B, A và hoàn trả rác hữu cơ về A.', provides: 'Đơn đặt hàng & hoàn trả vỏ bã mía về A', receives: 'Sản phẩm từ C, B hoặc mua thẳng từ A', connections: 'Mua từ C, B, A · Hoàn trả D → A', demoCount: '1.280+ KH' },
 ];
 
 const CATEGORIES = [
@@ -241,33 +380,67 @@ const FACILITIES = [
   { id: 'D2', role: 'D', name: 'Cửa hàng Xanh Thủ Đức', area: 'TP. Thủ Đức', lat: 10.8494, lng: 106.7537, color: '#23598C', stats: '15 điểm bán lẻ xanh' },
 ];
 
+// Lộ trình bám theo đường bộ thực tế (QL1A, CT01, QL22, ĐT744, QL13)
+const PATH_A1_B1 = [
+  [9.7845, 105.4701], [10.0342, 105.7876], [10.2735, 105.9012], [10.3600, 106.3600],
+  [10.5359, 106.4136], [10.6375, 106.4892], [10.8231, 106.6297], [10.9733, 106.4932],
+  [11.0355, 106.3567], [11.1780, 106.2150], [11.3100, 106.0983],
+];
+const PATH_A2_D1 = [[10.6375, 106.4892], [10.6920, 106.5650], [10.7350, 106.6280], [10.7580, 106.6720], [10.7769, 106.7009]];
+
 const MAP_ROUTES = [
-  { id: 'A1-B1', from: 'A1', to: 'B1', fromRole: 'A', toRole: 'B', distance: '~205 km', color: '#1E6B3B', dashed: false },
-  { id: 'A2-B2', from: 'A2', to: 'B2', fromRole: 'A', toRole: 'B', distance: '~42 km', color: '#1E6B3B', dashed: false },
-  { id: 'B1-C1', from: 'B1', to: 'C1', fromRole: 'B', toRole: 'C', distance: '~78 km', color: '#1E6B3B', dashed: false },
-  { id: 'B2-C2', from: 'B2', to: 'C2', fromRole: 'B', toRole: 'C', distance: '~96 km', color: '#1E6B3B', dashed: false },
-  { id: 'C1-D1', from: 'C1', to: 'D1', fromRole: 'C', toRole: 'D', distance: '~28 km', color: '#2F6DA8', dashed: false },
-  { id: 'C2-D2', from: 'C2', to: 'D2', fromRole: 'C', toRole: 'D', distance: '~18 km', color: '#2F6DA8', dashed: false },
-  { id: 'B1-A1', from: 'B1', to: 'A1', fromRole: 'B', toRole: 'A', distance: '~205 km', color: '#C89435', dashed: true },
-  { id: 'A2-D1', from: 'A2', to: 'D1', fromRole: 'A', toRole: 'D', distance: '~34 km', color: '#5D9B45', dashed: true },
+  { id: 'A1-B1', from: 'A1', to: 'B1', fromRole: 'A', toRole: 'B', distance: '~255 km', via: 'QL1A → CT01 → Củ Chi → QL22', color: '#1E6B3B', dashed: false, waypoints: PATH_A1_B1 },
+  { id: 'A2-B2', from: 'A2', to: 'B2', fromRole: 'A', toRole: 'B', distance: '~42 km', via: 'QL1A · Cao tốc Trung Lương', color: '#1E6B3B', dashed: false, waypoints: [[10.6375, 106.4892], [10.5359, 106.4136], [10.4450, 106.3820], [10.3600, 106.3600]] },
+  { id: 'B1-C1', from: 'B1', to: 'C1', fromRole: 'B', toRole: 'C', distance: '~82 km', via: 'ĐT744 · Dầu Tiếng → Thủ Dầu Một', color: '#1E6B3B', dashed: false, waypoints: [[11.3100, 106.0983], [11.2450, 106.2350], [11.2750, 106.3620], [11.1580, 106.4850], [11.0550, 106.5920], [10.9804, 106.6519]] },
+  { id: 'B2-C2', from: 'B2', to: 'C2', fromRole: 'B', toRole: 'C', distance: '~98 km', via: 'CT01 → Võ Văn Kiệt → Xa lộ Hà Nội', color: '#1E6B3B', dashed: false, waypoints: [[10.3600, 106.3600], [10.5359, 106.4136], [10.6375, 106.4892], [10.7180, 106.6150], [10.8020, 106.7520], [10.8850, 106.8050], [10.9465, 106.8235]] },
+  { id: 'C1-D1', from: 'C1', to: 'D1', fromRole: 'C', toRole: 'D', distance: '~28 km', via: 'QL13 · Thuận An → Bình Thạnh → Q.1', color: '#2F6DA8', dashed: false, waypoints: [[10.9804, 106.6519], [10.9150, 106.6950], [10.8550, 106.7180], [10.8120, 106.7110], [10.7769, 106.7009]] },
+  { id: 'C2-D2', from: 'C2', to: 'D2', fromRole: 'C', toRole: 'D', distance: '~18 km', via: 'QL1A · Cầu Đồng Nai → Thủ Đức', color: '#2F6DA8', dashed: false, waypoints: [[10.9465, 106.8235], [10.9100, 106.8150], [10.8780, 106.7920], [10.8494, 106.7537]] },
+  { id: 'B1-A1', from: 'B1', to: 'A1', fromRole: 'B', toRole: 'A', distance: '~255 km', via: 'QL22 → Củ Chi → CT01 → QL1A', color: '#C89435', dashed: true, waypoints: [...PATH_A1_B1].reverse() },
+  { id: 'A2-D1', from: 'A2', to: 'D1', fromRole: 'A', toRole: 'D', distance: '~34 km', via: 'QL1A · Bình Chánh → Võ Văn Kiệt', color: '#5D9B45', dashed: true, waypoints: PATH_A2_D1 },
+  { id: 'D1-A2', from: 'D1', to: 'A2', fromRole: 'D', toRole: 'A', distance: '~34 km', via: 'Võ Văn Kiệt → QL1A (hoàn trả hữu cơ)', color: '#5D9B45', dashed: true, waypoints: [...PATH_A2_D1].reverse() },
+  { id: 'B2-D1', from: 'B2', to: 'D1', fromRole: 'B', toRole: 'D', distance: '~70 km', via: 'CT01 · Trung Lương → Võ Văn Kiệt → Q.1', color: '#C89435', dashed: true, waypoints: [[10.3600, 106.3600], [10.5359, 106.4136], [10.6375, 106.4892], [10.7350, 106.6280], [10.7769, 106.7009]] },
+  { id: 'C1-A2', from: 'C1', to: 'A2', fromRole: 'C', toRole: 'A', distance: '~58 km', via: 'QL13 → An Sương → QL1A (trả phụ phẩm)', color: '#6B56A8', dashed: true, waypoints: [[10.9804, 106.6519], [10.9150, 106.6950], [10.8231, 106.6297], [10.7350, 106.5650], [10.6375, 106.4892]] },
 ];
 
+const splitPathAt = (pts, prog) => {
+  if (!pts || pts.length < 2) return { pos: pts?.[0] || [10.77, 106.7], traveled: pts || [], remaining: [] };
+  const segs = []; let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    segs.push(d); total += d;
+  }
+  const target = Math.max(0, Math.min(1, prog)) * total;
+  let acc = 0;
+  for (let i = 0; i < segs.length; i++) {
+    if (acc + segs[i] >= target || i === segs.length - 1) {
+      const localT = segs[i] > 0 ? (target - acc) / segs[i] : 0;
+      const cur = [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * localT, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * localT];
+      return { pos: cur, traveled: [...pts.slice(0, i + 1), cur], remaining: [cur, ...pts.slice(i + 1)] };
+    }
+    acc += segs[i];
+  }
+  return { pos: pts[pts.length - 1], traveled: pts, remaining: [pts[pts.length - 1]] };
+};
+
 const INITIAL_TRUCKS = [
-  { id: 'XE-01', plate: '65C-102.34', driver: 'Anh Minh', eta: '15:10 hôm nay', routeId: 'A1-B1', order: '#SV10234', cargo: 'Bã mía ẩm · 25 tấn', speed: 0.012, start: 0.30 },
+  { id: 'XE-01', plate: '65C-102.34', driver: 'Anh Minh', eta: '15:10 hôm nay', routeId: 'A1-B1', order: '#SV10234', cargo: 'Bã mía ẩm · 25 tấn', speed: 0.010, start: 0.34 },
   { id: 'XE-02', plate: '62C-088.19', driver: 'Anh Hùng', eta: '13:45 hôm nay', routeId: 'A2-B2', order: '#SV10239', cargo: 'Bã mía tươi · 18 tấn', speed: 0.018, start: 0.62 },
   { id: 'XE-03', plate: '70C-154.22', driver: 'Anh Tuấn', eta: '14:30 hôm nay', routeId: 'B1-C1', order: '#SV10241', cargo: 'Bã mía khô · 30 tấn', speed: 0.015, start: 0.42 },
   { id: 'XE-04', plate: '63C-209.45', driver: 'Anh Phát', eta: '16:00 hôm nay', routeId: 'B2-C2', order: '#SV10245', cargo: 'Bã mía khô · 22 tấn', speed: 0.013, start: 0.68 },
   { id: 'XE-05', plate: '61C-311.08', driver: 'Anh Khoa', eta: '11:50 hôm nay', routeId: 'C1-D1', order: '#SV10248', cargo: 'Hộp/ly bã mía · 12 tấn', speed: 0.022, start: 0.50 },
   { id: 'XE-06', plate: '60C-412.67', driver: 'Anh Nam', eta: '12:15 hôm nay', routeId: 'C2-D2', order: '#SV10250', cargo: 'Khay sinh học · 9 tấn', speed: 0.024, start: 0.28 },
-  { id: 'XE-07', plate: '70C-199.11', driver: 'Anh Sơn', eta: '17:20 hôm nay', routeId: 'B1-A1', order: '#SV10252', cargo: 'Sợi trả về A · 10 tấn', speed: 0.011, start: 0.55 },
+  { id: 'XE-07', plate: '70C-199.11', driver: 'Anh Sơn', eta: '17:20 hôm nay', routeId: 'B1-A1', order: '#SV10252', cargo: 'Trả sợi B→A · 10 tấn', speed: 0.010, start: 0.55 },
   { id: 'XE-08', plate: '62C-501.77', driver: 'Anh Long', eta: '13:20 hôm nay', routeId: 'A2-D1', order: '#SV10255', cargo: 'Bán thẳng A→D · 5 tấn', speed: 0.020, start: 0.45 },
+  { id: 'XE-09', plate: '51C-712.40', driver: 'Anh Hải', eta: '15:40 hôm nay', routeId: 'D1-A2', order: '#SV10258', cargo: 'Hoàn trả D→A · 4 tấn', speed: 0.019, start: 0.30 },
+  { id: 'XE-10', plate: '63C-441.09', driver: 'Anh Đạt', eta: '14:15 hôm nay', routeId: 'B2-D1', order: '#SV10261', cargo: 'Giao thẳng B→D · 8 tấn', speed: 0.016, start: 0.52 },
+  { id: 'XE-11', plate: '61C-809.21', driver: 'Anh Vũ', eta: '16:30 hôm nay', routeId: 'C1-A2', order: '#SV10264', cargo: 'Trả phụ phẩm C→A · 11 tấn', speed: 0.015, start: 0.38 },
 ];
 
 const ROLE_MAP_DESC = {
-  A: 'Tuyến của Nông dân A: thu gom A→B, nhận sợi B→A và bán thẳng A→D.',
-  B: 'Tuyến của Thu mua B: thu gom A→B, giao nhà máy B→C và trả sợi B→A.',
-  C: 'Tuyến của Nhà sản xuất C: chỉ gồm tuyến nhận từ B→C và giao tới C→D.',
-  D: 'Tuyến của Người tiêu dùng D: nhận hàng từ C→D và mua thẳng A→D.',
+  A: 'Tuyến của Nông dân A: A ⇄ B, A ⇄ D và nhận hoàn trả phụ phẩm từ C → A.',
+  B: 'Tuyến của Thu mua B: A ⇄ B, giao nhà máy B → C và giao thẳng B → D.',
+  C: 'Tuyến của Nhà sản xuất C: nhận từ B → C, giao C → D và hoàn trả C → A.',
+  D: 'Tuyến của Người tiêu dùng D: nhận hàng từ C, B, A và hoàn trả D → A.',
 };
 
 const TILE_SIZE = 256;
@@ -277,21 +450,21 @@ const toWorldPx = (lat, lng, zoom) => {
   return { x: ((lng + 180) / 360) * scale, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale };
 };
 const getTileUrl = (tx, ty, z, sat) => `https://mt1.google.com/vt/lyrs=${sat ? 'y' : 'm'}&hl=vi&x=${tx}&y=${ty}&z=${z}`;
-const getGMapDir = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=driving`;
+const getGMapDir = (r) => {
+  const w = r.waypoints;
+  const o = `${w[0][0]},${w[0][1]}`;
+  const d = `${w[w.length - 1][0]},${w[w.length - 1][1]}`;
+  const mid = w.slice(1, -1).filter((_, i) => i % 2 === 0).map((p) => `${p[0]},${p[1]}`).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ''}&travelmode=driving`;
+};
 
 const MONTHLY_VOL = [{ month: 'T6', tons: 300 }, { month: 'T7', tons: 380 }, { month: 'T8', tons: 470 }, { month: 'T9', tons: 560 }, { month: 'T10', tons: 690 }, { month: 'T11', tons: 800 }];
-const NAV_TABS = [
-  { key: 'home', label: 'Trang chủ', icon: 'home' },
-  { key: 'orders', label: 'Giao dịch', icon: 'box' },
-  { key: 'map', label: 'Bản đồ', icon: 'map' },
-  { key: 'chat', label: 'Chat', icon: 'chat' },
-  { key: 'stats', label: 'Thống kê', icon: 'chart' },
-];
 
 // ---------- COMPONENT CƠ BẢN ----------
 const SegmentLine = ({ x1, y1, x2, y2, color, thickness = 3, dashed = false, opacity = 1 }) => {
   const dx = x2 - x1; const dy = y2 - y1;
   const len = Math.sqrt(dx * dx + dy * dy);
+  if (len < 0.5) return null;
   const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
   return (
     <View
@@ -304,6 +477,28 @@ const SegmentLine = ({ x1, y1, x2, y2, color, thickness = 3, dashed = false, opa
         transform: [{ rotate: `${angle}deg` }],
       }}
     />
+  );
+};
+
+// Mũi tên có đầu nhọn đúng hướng (vẽ sơ đồ quy trình A–B–C–D)
+const ArrowLine = ({ x1, y1, x2, y2, color = C.ink, thickness = 2.6, dashed = false }) => {
+  const dx = x2 - x1; const dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  if (len < 2) return null;
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const head = 8;
+  return (
+    <React.Fragment>
+      <SegmentLine x1={x1} y1={y1} x2={x2} y2={y2} color={color} thickness={thickness} dashed={dashed} />
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute', left: x2 - head / 2, top: y2 - head / 2,
+          width: head, height: head, borderTopWidth: thickness, borderRightWidth: thickness,
+          borderColor: color, transform: [{ rotate: `${angle + 45}deg` }],
+        }}
+      />
+    </React.Fragment>
   );
 };
 
@@ -327,7 +522,7 @@ const Tag = ({ label, tone = 'neutral' }) => {
   return <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3, alignSelf: 'flex-start' }}><T bold style={{ fontSize: 10.5, color: fg }}>{label}</T></View>;
 };
 
-const DemoFootnote = ({ text = 'Dữ liệu mẫu (Demo data) · Giá hiển thị là giá tham khảo bán lẻ.' }) => (
+const DemoFootnote = ({ text }) => (
   <View style={{ paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center' }}><T style={{ fontSize: 11, color: C.mute, textAlign: 'center' }}>{text}</T></View>
 );
 
@@ -360,8 +555,24 @@ export default function App() {
     }
   }, []);
 
+  const [lang, setLang] = useState('vi');
+  const [langOpen, setLangOpen] = useState(false);
+  const tr = I18N[lang] || I18N.vi;
+  const curLang = LANGS.find((l) => l.code === lang) || LANGS[0];
+
+  const [authMode, setAuthMode] = useState('login');
+  const [accounts, setAccounts] = useState([{ id: 'demo@strawvolution.vn', pass: '123456', name: 'Nguyễn Văn An', role: 'B' }]);
+  const [user, setUser] = useState(null);
+  const [loginId, setLoginId] = useState('demo@strawvolution.vn');
+  const [loginPass, setLoginPass] = useState('123456');
+  const [regName, setRegName] = useState('');
+  const [regId, setRegId] = useState('');
+  const [regPass, setRegPass] = useState('');
+  const [regRole, setRegRole] = useState('B');
+  const [authErr, setAuthErr] = useState('');
+
   const [role, setRole] = useState('B');
-  const [view, setView] = useState('role');
+  const [view, setView] = useState('auth');
   const [tab, setTab] = useState('home');
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [sel, setSel] = useState(0);
@@ -375,6 +586,8 @@ export default function App() {
   const [loopNode, setLoopNode] = useState('B');
   const [branchBA, setBranchBA] = useState(true);
   const [branchAD, setBranchAD] = useState(true);
+  const [branchBD, setBranchBD] = useState(true);
+  const [branchCA, setBranchCA] = useState(true);
   const [orders, setOrders] = useState(INITIAL_ORDERS);
   const [orderFilter, setOrderFilter] = useState('Tất cả');
   const [threads, setThreads] = useState(INITIAL_THREADS);
@@ -407,7 +620,26 @@ export default function App() {
   const openItem = (id) => { setSel(id); go('detail', 'home'); };
   const selectedItem = items.find((x) => x.id === sel) || items[0];
   const activeOrder = orders.find((o) => o.step < 4) || orders[0];
-  const currentRoleObj = ROLES.find((r) => r.id === role) || ROLES[1];
+
+  const handleLogin = () => {
+    setAuthErr('');
+    const id = loginId.trim().toLowerCase();
+    if (!id || !loginPass.trim()) { setAuthErr('Vui lòng nhập đầy đủ tài khoản và mật khẩu.'); return; }
+    const found = accounts.find((a) => a.id.toLowerCase() === id && a.pass === loginPass);
+    if (!found) { setAuthErr('Sai thông tin (thử demo@strawvolution.vn / 123456 hoặc đăng ký mới).'); return; }
+    setUser(found); setRole(found.role); go('home', 'home'); showToast(`Chào ${found.name}!`);
+  };
+
+  const handleRegister = () => {
+    setAuthErr('');
+    if (!regName.trim() || !regId.trim() || regPass.length < 4) { setAuthErr('Nhập tên, SĐT/Email và mật khẩu từ 4 ký tự.'); return; }
+    const newAcc = { id: regId.trim(), pass: regPass, name: regName.trim(), role: regRole };
+    setAccounts((p) => [newAcc, ...p]); setUser(newAcc); setRole(regRole); go('home', 'home');
+    showToast(`Đăng ký thành công · Vai trò ${regRole}`);
+  };
+
+  const handleQuickDemo = () => { setUser({ id: 'guest', name: 'Khách dùng thử', role }); go('role'); };
+  const handleLogout = () => { setUser(null); setAuthErr(''); go('auth'); showToast('Đã đăng xuất'); };
 
   const placeOrder = () => {
     const o = { id: `#SV${10235 + orders.length}`, product: selectedItem.name, qtyLabel: fmtQty(qty), partner: selectedItem.seller, route: `${selectedItem.location} → Điểm nhận (${role})`, status: 'Đang xử lý', step: 1, eta: 'Chờ đối tác xác nhận' };
@@ -429,7 +661,7 @@ export default function App() {
     const rg = ck === 'wet' ? [3800, 9000] : ck === 'fermented' ? [7800, 32000] : [5800, 18000];
     setItems((p) => [{
       id: p.length, cat: ck, name: newName, subtitle: 'Tin đăng thử · Demo data', stockTons: tons, lo: rg[0], hi: rg[1],
-      seller: `Tin của bạn (${newLoc})`, location: newLoc, rating: 5.0,
+      seller: `${user?.name || 'Tin của bạn'} (${newLoc})`, location: newLoc, rating: 5.0,
       swatch: ck === 'wet' ? '#DCE3C7' : ck === 'fermented' ? '#DFD2B8' : '#E7DCC0',
       icon: ck === 'wet' ? 'leaf' : ck === 'fermented' ? 'shield' : 'box', certCode: 'DEMO-NEW-2026',
       quality: [{ key: 'Độ ẩm', value: ck === 'wet' ? 49.5 : ck === 'fermented' ? 18.0 : 10.2, standard: 'Mẫu demo', pct: 40 }, { key: 'Tro', value: 2.3, standard: '≤ 4%', pct: 23 }, { key: 'Cellulose', value: 41.0, standard: '≥ 36%', pct: 80 }, { key: 'Lignin', value: 20.5, standard: '16–24%', pct: 58 }],
@@ -454,15 +686,78 @@ export default function App() {
     showToast('Đã gửi phiếu kiểm định mẫu');
   };
 
-  // ---------- 10 MÀN HÌNH ----------
-  const renderRole = () => (
+  const LangPill = () => (
+    <Pressable onPress={() => setLangOpen(true)} style={st.langPill}>
+      <T bold style={{ fontSize: 12.5 }}>{curLang.flag} {curLang.short} ▾</T>
+    </Pressable>
+  );
+
+  // ---------- MÀN ĐĂNG NHẬP / ĐĂNG KÝ ----------
+  const renderAuth = () => (
     <View>
-      <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 18 }}>
-        <LogoMark size={78} />
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4 }}><LangPill /></View>
+      <View style={{ alignItems: 'center', paddingTop: 6, paddingBottom: 18 }}>
+        <LogoMark size={80} />
         <T h style={{ fontSize: 24, color: C.forest, marginTop: 12, letterSpacing: -0.3 }}>Strawvolution</T>
         <T style={{ fontSize: 12.5, color: C.mute, marginTop: 2 }}>From Waste to Worth</T>
       </View>
-      <T bold style={{ fontSize: 13, color: C.mute, marginBottom: 8, paddingHorizontal: 2 }}>Bạn tham gia với vai trò nào?</T>
+      <View style={st.segWrap}>
+        <Pressable onPress={() => { setAuthMode('login'); setAuthErr(''); }} style={[st.segItem, authMode === 'login' && { backgroundColor: C.forest }]}>
+          <T bold style={{ fontSize: 13, color: authMode === 'login' ? '#fff' : C.ink }}>{tr.login}</T>
+        </Pressable>
+        <Pressable onPress={() => { setAuthMode('register'); setAuthErr(''); }} style={[st.segItem, authMode === 'register' && { backgroundColor: C.forest }]}>
+          <T bold style={{ fontSize: 13, color: authMode === 'register' ? '#fff' : C.ink }}>{tr.register}</T>
+        </Pressable>
+      </View>
+      <Card style={{ marginTop: 6 }}>
+        {authMode === 'login' ? (
+          <View>
+            <T bold style={{ fontSize: 12, color: C.mute, marginBottom: 5 }}>{tr.phoneOrEmail}</T>
+            <TextInput value={loginId} onChangeText={setLoginId} autoCapitalize="none" placeholder="demo@strawvolution.vn" placeholderTextColor={C.mute} style={st.modalInput} />
+            <T bold style={{ fontSize: 12, color: C.mute, marginTop: 11, marginBottom: 5 }}>{tr.password}</T>
+            <TextInput value={loginPass} onChangeText={setLoginPass} secureTextEntry placeholder="••••••" placeholderTextColor={C.mute} style={st.modalInput} />
+            {authErr ? <T style={{ fontSize: 12, color: '#B4322A', marginTop: 8 }}>{authErr}</T> : null}
+            <Btn title={tr.loginBtn} onPress={handleLogin} style={{ marginTop: 14 }} />
+          </View>
+        ) : (
+          <View>
+            <T bold style={{ fontSize: 12, color: C.mute, marginBottom: 5 }}>{tr.fullName}</T>
+            <TextInput value={regName} onChangeText={setRegName} placeholder="VD: Trần Minh Tâm" placeholderTextColor={C.mute} style={st.modalInput} />
+            <T bold style={{ fontSize: 12, color: C.mute, marginTop: 10, marginBottom: 5 }}>{tr.phoneOrEmail}</T>
+            <TextInput value={regId} onChangeText={setRegId} autoCapitalize="none" placeholder="0901 234 567" placeholderTextColor={C.mute} style={st.modalInput} />
+            <T bold style={{ fontSize: 12, color: C.mute, marginTop: 10, marginBottom: 5 }}>{tr.password}</T>
+            <TextInput value={regPass} onChangeText={setRegPass} secureTextEntry placeholder="Tối thiểu 4 ký tự" placeholderTextColor={C.mute} style={st.modalInput} />
+            <T bold style={{ fontSize: 12, color: C.mute, marginTop: 11, marginBottom: 6 }}>{tr.pickRole}</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {ROLES.map((r) => (
+                <Pressable key={r.id} onPress={() => setRegRole(r.id)} style={[st.chip, { marginRight: 0 }, regRole === r.id && st.chipActive]}>
+                  <T bold style={{ fontSize: 12, color: regRole === r.id ? '#fff' : C.ink }}>{r.id} · {tr.roles[r.id]}</T>
+                </Pressable>
+              ))}
+            </View>
+            {authErr ? <T style={{ fontSize: 12, color: '#B4322A', marginTop: 8 }}>{authErr}</T> : null}
+            <Btn title={tr.registerBtn} onPress={handleRegister} style={{ marginTop: 14 }} />
+          </View>
+        )}
+      </Card>
+      <Btn title={tr.quickDemo} alt onPress={handleQuickDemo} style={{ marginTop: 4 }} />
+      <DemoFootnote text="Tài khoản mẫu: demo@strawvolution.vn / 123456 · Bước 2 sẽ nối Supabase Auth." />
+    </View>
+  );
+
+  // ---------- 10 MÀN HÌNH CHÍNH ----------
+  const renderRole = () => (
+    <View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+        {user ? <Pressable onPress={handleLogout} style={st.roleSwitch}><T bold style={{ fontSize: 12, color: '#8C2F27' }}>{tr.logout}</T></Pressable> : <View />}
+        <LangPill />
+      </View>
+      <View style={{ alignItems: 'center', paddingTop: 4, paddingBottom: 16 }}>
+        <LogoMark size={74} />
+        <T h style={{ fontSize: 23, color: C.forest, marginTop: 10 }}>Strawvolution</T>
+        <T style={{ fontSize: 12.5, color: C.mute, marginTop: 2 }}>From Waste to Worth</T>
+      </View>
+      <T bold style={{ fontSize: 13, color: C.mute, marginBottom: 8, paddingHorizontal: 2 }}>{tr.roleQuestion}</T>
       <View style={st.listGroup}>
         {ROLES.map((r, idx) => {
           const active = role === r.id;
@@ -473,7 +768,7 @@ export default function App() {
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-                  <T h style={{ fontSize: 15 }}>{r.id}. {r.title}</T>
+                  <T h style={{ fontSize: 15 }}>{r.id}. {tr.roles[r.id]}</T>
                   <T style={{ fontSize: 11.5, color: C.mute }}>{r.english}</T>
                 </View>
                 <T style={{ fontSize: 12.5, color: C.mute, marginTop: 2 }}>{r.shortDesc}</T>
@@ -486,98 +781,126 @@ export default function App() {
           );
         })}
       </View>
-      <Btn title={`Tiếp tục với vai trò ${role} (${currentRoleObj.title})`} onPress={() => go('home', 'home')} style={{ marginTop: 14 }} />
-      <Btn title="Xem sơ đồ chuỗi tuần hoàn A–B–C–D" alt onPress={() => go('loop', 'home')} style={{ marginTop: 8 }} />
-      <DemoFootnote text="Bản thử nghiệm (Demo data) · Có thể đổi vai trò bất cứ lúc nào." />
+      <Btn title={`${tr.continueRole} ${role} (${tr.roles[role]})`} onPress={() => go('home', 'home')} style={{ marginTop: 14 }} />
+      <Btn title={tr.viewLoop} alt onPress={() => go('loop', 'home')} style={{ marginTop: 8 }} />
+      <DemoFootnote text={tr.demoFoot} />
     </View>
   );
 
   const renderLoop = () => {
     const r = ROLES.find((x) => x.id === loopNode) || ROLES[0];
-    const nodes = { A: { x: 64, y: 58 }, B: { x: 256, y: 58 }, C: { x: 256, y: 202 }, D: { x: 64, y: 202 } };
+    const nodes = { A: { x: 56, y: 54 }, B: { x: 264, y: 54 }, C: { x: 264, y: 214 }, D: { x: 56, y: 214 } };
     return (
       <View>
-        <Header title="Chuỗi tuần hoàn A–B–C–D" sub="Chạm từng điểm để xem vai trò" onBack={() => go('home', 'home')} />
+        <Header title={tr.loopTitle} sub="Chạm A, B, C, D để xem chi tiết" onBack={() => go('home', 'home')} />
         <Card style={{ alignItems: 'center', paddingVertical: 14 }}>
-          <View style={st.loopCanvas}>
-            <View style={st.loopRing} />
-            <View style={st.loopCenter}>
-              <Image source={{ uri: LOGO_URI }} style={{ width: 34, height: 34, marginBottom: 2 }} resizeMode="contain" />
-              <T h style={{ fontSize: 11.5, color: C.forest }}>Strawvolution</T>
-            </View>
-            <SegmentLine x1={nodes.A.x} y1={nodes.A.y} x2={nodes.B.x} y2={nodes.B.y} color={C.ink} thickness={2.4} />
-            <T bold style={{ position: 'absolute', left: 118, top: 32, fontSize: 10.5 }}>Thu gom bã mía ›</T>
-            <SegmentLine x1={nodes.B.x} y1={nodes.B.y} x2={nodes.C.x} y2={nodes.C.y} color={C.ink} thickness={2.4} />
-            <T bold style={{ position: 'absolute', left: 266, top: 120, fontSize: 10 }}>Giao C{'\n'}↓</T>
-            <SegmentLine x1={nodes.C.x} y1={nodes.C.y} x2={nodes.D.x} y2={nodes.D.y} color={C.forest} thickness={2.4} />
-            <T bold style={{ position: 'absolute', left: 112, top: 214, fontSize: 10.5, color: C.forest }}>‹ Sản phẩm xanh</T>
-            {branchBA ? (<><SegmentLine x1={nodes.B.x - 18} y1={nodes.B.y + 24} x2={nodes.A.x + 18} y2={nodes.A.y + 24} color={C.gold} thickness={2} dashed /><T bold style={{ position: 'absolute', left: 114, top: 88, fontSize: 10, color: '#8A6315' }}>‹ Trả sợi về A</T></>) : null}
-            {branchAD ? (<><SegmentLine x1={nodes.A.x} y1={nodes.A.y} x2={nodes.D.x} y2={nodes.D.y} color={C.forest} thickness={2} dashed /><T bold style={{ position: 'absolute', left: 6, top: 118, fontSize: 10, color: C.forest }}>A → D{'\n'}↓</T></>) : null}
+          <View style={[st.loopCanvas, { height: 270 }]}>
+            {/* Trên: A → B và B → A */}
+            <ArrowLine x1={96} y1={44} x2={220} y2={44} color={C.ink} thickness={2.6} />
+            <T bold style={{ position: 'absolute', left: 134, top: 24, fontSize: 10 }}>A → B</T>
+            {branchBA ? (
+              <>
+                <ArrowLine x1={220} y1={64} x2={96} y2={64} color={C.gold} thickness={2.4} />
+                <T bold style={{ position: 'absolute', left: 134, top: 69, fontSize: 10, color: '#8A6315' }}>B → A</T>
+              </>
+            ) : null}
+
+            {/* Phải: B → C */}
+            <ArrowLine x1={264} y1={94} x2={264} y2={172} color={C.ink} thickness={2.6} />
+            <T bold style={{ position: 'absolute', left: 273, top: 126, fontSize: 10 }}>B→C</T>
+
+            {/* Dưới: C → D */}
+            <ArrowLine x1={220} y1={214} x2={96} y2={214} color={C.forest} thickness={2.6} />
+            <T bold style={{ position: 'absolute', left: 134, top: 222, fontSize: 10, color: C.forest }}>C → D</T>
+
+            {/* Trái: A → D và D → A */}
+            {branchAD ? (
+              <>
+                <ArrowLine x1={44} y1={94} x2={44} y2={172} color={C.forest} thickness={2.4} />
+                <ArrowLine x1={66} y1={172} x2={66} y2={94} color={C.ink} thickness={2.4} />
+                <T bold style={{ position: 'absolute', left: 4, top: 126, fontSize: 9.5, color: C.forest }}>A⇄D</T>
+              </>
+            ) : null}
+
+            {/* Đường chéo chữ X ở giữa: B → D và C → A */}
+            {branchBD ? <ArrowLine x1={224} y1={86} x2={96} y2={182} color={C.gold} thickness={2.4} /> : null}
+            {branchCA ? <ArrowLine x1={224} y1={182} x2={96} y2={86} color={C.purple} thickness={2.4} /> : null}
+            {branchBD ? <T bold style={{ position: 'absolute', left: 178, top: 104, fontSize: 9.5, color: '#8A6315' }}>B→D</T> : null}
+            {branchCA ? <T bold style={{ position: 'absolute', left: 178, top: 154, fontSize: 9.5, color: C.purple }}>C→A</T> : null}
+
             {ROLES.map((n) => {
               const p = nodes[n.id]; const active = loopNode === n.id;
               return (
-                <Pressable key={n.id} onPress={() => setLoopNode(n.id)} style={[st.loopNode, { left: p.x - 29, top: p.y - 29, backgroundColor: active ? C.forest : C.surface, borderColor: active ? C.forest : C.ink, borderWidth: active ? 2.5 : 1.8 }]}>
-                  <T h style={{ color: active ? '#fff' : C.ink, fontSize: 17, lineHeight: 19 }}>{n.id}</T>
-                  <T style={{ color: active ? '#E5F2E1' : C.mute, fontSize: 8.5 }}>{n.english.slice(0, 7)}</T>
+                <Pressable key={n.id} onPress={() => setLoopNode(n.id)} style={[st.loopNode, { left: p.x - 31, top: p.y - 31, width: 62, height: 62, borderRadius: 16, backgroundColor: active ? C.forest : C.surface, borderColor: active ? C.forest : C.ink, borderWidth: active ? 2.5 : 1.8 }]}>
+                  <SketchIcon name={n.icon} size={22} color={active ? '#fff' : C.ink} stroke={1.8} />
+                  <T h style={{ color: active ? '#fff' : C.ink, fontSize: 12, marginTop: 2 }}>{n.id}</T>
                 </Pressable>
               );
             })}
           </View>
         </Card>
+
         <Card>
-          <T h style={{ fontSize: 14.5, marginBottom: 8 }}>Nhánh linh hoạt</T>
+          <T h style={{ fontSize: 14.5, marginBottom: 8 }}>Bật / tắt các nhánh linh hoạt</T>
           <View style={st.switchRow}>
-            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>B → A · Trả sợi về nông dân</T><T style={{ fontSize: 12, color: C.mute }}>Hoàn trả sợi thừa để ủ phân, giữ ẩm gốc mía.</T></View>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>B → A · Trả sợi/bã về nông dân</T><T style={{ fontSize: 11.5, color: C.mute }}>Hoàn trả bã mía ủ phân, giữ ẩm gốc mía.</T></View>
             <Switch value={branchBA} onValueChange={setBranchBA} trackColor={{ false: C.line, true: '#DFC58B' }} thumbColor={branchBA ? C.gold : '#fff'} />
           </View>
-          <View style={[st.switchRow, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10, marginTop: 10 }]}>
-            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>A → D · Mua thẳng từ nông dân</T><T style={{ fontSize: 12, color: C.mute }}>Người tiêu dùng đặt trực tiếp không qua trung gian.</T></View>
+          <View style={[st.switchRow, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 9, marginTop: 9 }]}>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>A ⇄ D · Bán thẳng & hoàn trả hữu cơ</T><T style={{ fontSize: 11.5, color: C.mute }}>D mua trực tiếp từ A và trả vỏ bã mía về lại A.</T></View>
             <Switch value={branchAD} onValueChange={setBranchAD} trackColor={{ false: C.line, true: '#B8D4B0' }} thumbColor={branchAD ? C.forest : '#fff'} />
           </View>
+          <View style={[st.switchRow, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 9, marginTop: 9 }]}>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>B → D · Giao thẳng tới người tiêu dùng</T><T style={{ fontSize: 11.5, color: C.mute }}>Điểm bán/thu mua cung cấp trực tiếp cho D.</T></View>
+            <Switch value={branchBD} onValueChange={setBranchBD} trackColor={{ false: C.line, true: '#DFC58B' }} thumbColor={branchBD ? C.gold : '#fff'} />
+          </View>
+          <View style={[st.switchRow, { borderTopWidth: 1, borderTopColor: C.line, paddingTop: 9, marginTop: 9 }]}>
+            <View style={{ flex: 1, paddingRight: 8 }}><T bold style={{ fontSize: 13 }}>C → A · Nhà sản xuất trả phụ phẩm về A</T><T style={{ fontSize: 11.5, color: C.mute }}>Phụ phẩm chế biến quay vòng về nông trại A.</T></View>
+            <Switch value={branchCA} onValueChange={setBranchCA} trackColor={{ false: C.line, true: '#C8BFE6' }} thumbColor={branchCA ? C.purple : '#fff'} />
+          </View>
         </Card>
+
         <Card>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-            <T h style={{ fontSize: 15 }}>{r.id} · {r.title}</T><Tag label={`${r.demoCount} (mẫu)`} />
+            <T h style={{ fontSize: 15 }}>{r.id} · {tr.roles[r.id]}</T><Tag label={`${r.demoCount} (mẫu)`} />
           </View>
           <T style={{ fontSize: 12.5, color: C.mute }}>{r.shortDesc}</T>
           <T style={{ fontSize: 12.5, marginTop: 6 }}><T bold style={{ fontSize: 12.5 }}>Đầu ra: </T>{r.provides}</T>
           <T style={{ fontSize: 12.5, marginTop: 4 }}><T bold style={{ fontSize: 12.5 }}>Đầu vào: </T>{r.receives}</T>
         </Card>
-        <DemoFootnote />
+        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
 
   const renderHome = () => {
     const shortcuts = [
-      ['cart', 'Mua bã mía', () => go('market', 'home')],
-      ['plus', 'Đăng bán', () => { setSellOpen(true); go('market', 'home'); }],
-      ['loop', 'Vòng A–D', () => go('loop', 'home')],
-      ['map', 'Bản đồ xe', () => go('map', 'map')],
-      ['box', 'Đơn hàng', () => go('orders', 'orders')],
-      ['chat', 'Nhắn tin', () => go('chat', 'chat')],
-      ['leaf', 'Chỉ số ESG', () => go('esg', 'home')],
-      ['chart', 'Thống kê', () => go('stats', 'stats')],
+      ['cart', tr.scBuy, () => go('market', 'home')],
+      ['plus', tr.scSell, () => { setSellOpen(true); go('market', 'home'); }],
+      ['loop', tr.scLoop, () => go('loop', 'home')],
+      ['map', tr.scMap, () => go('map', 'map')],
+      ['box', tr.scOrders, () => go('orders', 'orders')],
+      ['chat', tr.scChat, () => go('chat', 'chat')],
+      ['leaf', tr.scEsg, () => go('esg', 'home')],
+      ['chart', tr.scStats, () => go('stats', 'stats')],
     ];
     return (
       <View>
         <View style={st.brandRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
             <LogoMark size={42} />
-            <View style={{ marginLeft: 10 }}>
-              <T h style={{ fontSize: 17.5, color: C.forest }}>Strawvolution</T>
-              <T style={{ fontSize: 11, color: C.mute }}>Vai trò {role} · {currentRoleObj.title}</T>
+            <View style={{ marginLeft: 9, flex: 1 }}>
+              <T h numberOfLines={1} style={{ fontSize: 17, color: C.forest }}>Strawvolution</T>
+              <T numberOfLines={1} style={{ fontSize: 11, color: C.mute }}>{user?.name ? `${user.name} · ` : ''}{role} ({tr.roles[role]})</T>
             </View>
           </View>
-          <Pressable onPress={() => go('role')} style={st.roleSwitch}><T bold style={{ fontSize: 12 }}>Đổi bên {role}</T></Pressable>
-          <Pressable onPress={() => showToast('Chưa có thông báo mới')} style={[st.iconBtn, { marginLeft: 6 }]}><SketchIcon name="bell" size={18} /></Pressable>
+          <LangPill />
+          <Pressable onPress={() => go('role')} style={[st.roleSwitch, { marginLeft: 6 }]}><T bold style={{ fontSize: 11.5 }}>{tr.switchRole} {role}</T></Pressable>
         </View>
-
         <Pressable onPress={() => go('market', 'home')} style={st.searchBar}>
           <SketchIcon name="search" size={18} color={C.mute} />
-          <T style={{ color: C.mute, marginLeft: 9, flex: 1, fontSize: 13.5 }}>Tìm bã mía ẩm, khô, lên men, khu vực…</T>
+          <T numberOfLines={1} style={{ color: C.mute, marginLeft: 9, flex: 1, fontSize: 13.5 }}>{tr.searchPh}</T>
         </Pressable>
-
         <View style={st.grid}>
           {shortcuts.map(([ic, l, fn]) => (
             <Pressable key={l} onPress={fn} style={st.shortcut}>
@@ -586,7 +909,6 @@ export default function App() {
             </Pressable>
           ))}
         </View>
-
         {activeOrder ? (
           <Card onPress={() => go('map', 'map')} style={{ paddingVertical: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -602,17 +924,15 @@ export default function App() {
             <View style={st.progressTrack}><View style={[st.progressFill, { width: `${(activeOrder.step / 4) * 100}%` }]} /></View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <T style={{ fontSize: 11.5, color: C.mute }}>{activeOrder.eta}</T>
-              <T bold style={{ fontSize: 11.5, color: C.forest }}>Xem bản đồ xe ›</T>
+              <T bold style={{ fontSize: 11.5, color: C.forest }}>{tr.viewMapTruck}</T>
             </View>
           </Card>
         ) : null}
-
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6, marginBottom: 4 }}>
-          <T h style={{ fontSize: 15.5 }}>Mới đăng gần bạn</T>
-          <Pressable onPress={() => go('market', 'home')}><T bold style={{ fontSize: 12.5, color: C.forest }}>Xem thêm ›</T></Pressable>
+          <T h style={{ fontSize: 15.5 }}>{tr.newNearYou}</T>
+          <Pressable onPress={() => go('market', 'home')}><T bold style={{ fontSize: 12.5, color: C.forest }}>{tr.seeMore}</T></Pressable>
         </View>
-        <T style={{ fontSize: 11.5, color: C.mute, marginBottom: 10 }}>Giá tham khảo bán lẻ (đ/kg) · Lấy số lượng lớn thường mềm hơn.</T>
-
+        <T style={{ fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{tr.refPriceNote}</T>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {items.map((it) => (
             <Card key={it.id} onPress={() => openItem(it.id)} style={{ width: 196, marginRight: 10, padding: 11 }}>
@@ -624,16 +944,15 @@ export default function App() {
             </Card>
           ))}
         </ScrollView>
-
         <Card onPress={() => go('loop', 'home')} style={{ backgroundColor: C.bagasse, flexDirection: 'row', alignItems: 'center' }}>
           <View style={[st.sketchWell, { backgroundColor: C.surface }]}><SketchIcon name="loop" size={22} color={C.forest} /></View>
           <View style={{ flex: 1, marginLeft: 11 }}>
-            <T h style={{ fontSize: 14 }}>Mô hình tuần hoàn A–B–C–D</T>
-            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>Bật/tắt nhánh trả sợi B→A và mua thẳng A→D</T>
+            <T h style={{ fontSize: 14 }}>{tr.loopTitle}</T>
+            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>Nhánh linh hoạt B→A, A⇄D, B→D và C→A</T>
           </View>
           <T bold style={{ fontSize: 18, color: C.mute }}>›</T>
         </Card>
-        <DemoFootnote />
+        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
@@ -645,11 +964,11 @@ export default function App() {
     });
     return (
       <View>
-        <Header title="Sàn bã mía" sub="Giá tham khảo bán lẻ (đ/kg)" onBack={() => go('home', 'home')}
+        <Header title={tr.marketTitle} sub="Giá tham khảo bán lẻ (đ/kg)" onBack={() => go('home', 'home')}
           right={<Pressable onPress={() => setSellOpen(true)} style={[st.iconBtn, { backgroundColor: C.forest, borderColor: C.forest }]}><T bold style={{ fontSize: 20, color: '#fff', lineHeight: 22 }}>+</T></Pressable>} />
         <View style={st.searchInputBox}>
           <SketchIcon name="search" size={17} color={C.mute} />
-          <TextInput value={query} onChangeText={setQuery} placeholder="Tìm loại bã mía, nhà máy, tỉnh..." placeholderTextColor={C.mute} style={st.searchInput} />
+          <TextInput value={query} onChangeText={setQuery} placeholder={tr.searchPh} placeholderTextColor={C.mute} style={st.searchInput} />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {CATEGORIES.map((c) => (
@@ -671,16 +990,16 @@ export default function App() {
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: C.line }}>
               <T style={{ flex: 1, fontSize: 12, color: C.mute }}>{it.seller} · ★ {it.rating}</T>
               <Btn alt title="Xem lô" onPress={() => openItem(it.id)} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12, marginRight: 6 }} />
-              <Btn title="Nhắn tin" onPress={() => go('chat', 'chat')} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12 }} />
+              <Btn title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12 }} />
             </View>
           </Card>
         ))}
-        <DemoFootnote text="Giá tham khảo bán lẻ (đồng/kg), mua số lượng lớn thường thấp hơn · Demo data." />
+        <DemoFootnote text={tr.demoFoot} />
         <Modal visible={sellOpen} transparent animationType="slide" onRequestClose={() => setSellOpen(false)}>
           <View style={st.modalBg}>
             <View style={st.modalCard}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}><T h style={{ fontSize: 17 }}>Đăng bán bã mía</T><Pressable onPress={() => setSellOpen(false)}><T bold style={{ fontSize: 19 }}>✕</T></Pressable></View>
-              <T style={{ fontSize: 12, color: C.mute, marginBottom: 10 }}>Lưu tạm để dùng thử giao diện (Bước 2 sẽ nối Supabase).</T>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}><T h style={{ fontSize: 17 }}>{tr.scSell}</T><Pressable onPress={() => setSellOpen(false)}><T bold style={{ fontSize: 19 }}>✕</T></Pressable></View>
+              <T style={{ fontSize: 12, color: C.mute, marginBottom: 10 }}>Lưu tạm để dùng thử (Bước 2 sẽ nối Supabase).</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
                 {['Bã mía ẩm', 'Bã mía khô', 'Bã mía lên men'].map((n) => (
                   <Pressable key={n} onPress={() => setNewName(n)} style={[st.chip, { marginRight: 0 }, newName === n && st.chipActive]}>
@@ -692,7 +1011,7 @@ export default function App() {
               <TextInput value={newTons} onChangeText={setNewTons} keyboardType="numeric" style={st.modalInput} />
               <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>Tỉnh / Khu vực</T>
               <TextInput value={newLoc} onChangeText={setNewLoc} style={st.modalInput} />
-              <Btn title="Đăng tin" onPress={publishListing} style={{ marginTop: 14 }} />
+              <Btn title={tr.scSell} onPress={publishListing} style={{ marginTop: 14 }} />
             </View>
           </View>
         </Modal>
@@ -709,7 +1028,7 @@ export default function App() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginVertical: 12 }}>
           <View style={{ flex: 1, marginRight: 8 }}>
             <T h style={{ fontSize: 21, color: C.forest }}>{fmt(it.lo)} – {fmt(it.hi)}đ/kg</T>
-            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>Giá tham khảo bán lẻ · Mua sỉ thường thấp hơn</T>
+            <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{tr.refPriceNote}</T>
           </View>
           <Tag label={`Còn ${it.stockTons} tấn`} tone="green" />
         </View>
@@ -735,7 +1054,7 @@ export default function App() {
             ))}
           </View>
         </Card>
-        <DemoFootnote text="Kết quả kiểm định & giá bán chỉ là dữ liệu mẫu (Demo data)." />
+        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
@@ -746,7 +1065,7 @@ export default function App() {
     const list = orders.filter((o) => orderFilter === 'Tất cả' || o.status === orderFilter);
     return (
       <View>
-        <Header title="Giao dịch của tôi" sub={`${orders.length} đơn hàng`} />
+        <Header title={tr.ordersTitle} sub={`${orders.length} đơn hàng`} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {filters.map((f) => (
             <Pressable key={f} onPress={() => setOrderFilter(f)} style={[st.chip, orderFilter === f && st.chipActive]}>
@@ -771,12 +1090,12 @@ export default function App() {
             </View>
             <View style={{ flexDirection: 'row', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line, gap: 8 }}>
               {o.step < 4 ? <Btn alt title="Cập nhật bước tiếp" onPress={() => advanceOrder(o.id)} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />
-                : <Btn alt title="Xem bản đồ" onPress={() => go('map', 'map')} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />}
-              <Btn title="Nhắn tin" onPress={() => go('chat', 'chat')} style={{ minHeight: 38, paddingVertical: 7, paddingHorizontal: 14 }} />
+                : <Btn alt title={tr.tabMap} onPress={() => go('map', 'map')} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />}
+              <Btn title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 38, paddingVertical: 7, paddingHorizontal: 14 }} />
             </View>
           </Card>
         ))}
-        <DemoFootnote text="Dữ liệu đơn hàng mẫu (Demo data) · Nhấn 'Cập nhật bước tiếp' để thử." />
+        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
@@ -785,7 +1104,7 @@ export default function App() {
     const th = threads.find((t) => t.id === threadId) || threads[0];
     return (
       <View>
-        <Header title="Trao đổi đối tác" sub={`${th.name} · ${th.online ? 'Đang hoạt động' : 'Ngoại tuyến'}`} />
+        <Header title={tr.chatTitle} sub={`${th.name} · ${th.online ? 'Đang hoạt động' : 'Ngoại tuyến'}`} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
           {threads.map((t) => (
             <Pressable key={t.id} onPress={() => setThreadId(t.id)} style={[st.chip, t.id === th.id && st.chipActive]}>
@@ -816,20 +1135,20 @@ export default function App() {
           <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={sendMsg} placeholder="Nhập tin nhắn…" placeholderTextColor={C.mute} style={st.chatInput} />
           <Pressable onPress={sendMsg} style={st.sendBtn}><SketchIcon name="send" size={18} color="#fff" /></Pressable>
         </View>
-        <DemoFootnote text="Tin nhắn minh hoạ (Demo data) · Bước 2 sẽ nối chat realtime." />
+        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
 
   const renderMap = () => {
-    const MAP_H = 340; const MAP_W = mapWidth;
+    const MAP_H = 345; const MAP_W = mapWidth;
     const facMap = {}; FACILITIES.forEach((f) => { facMap[f.id] = f; });
     const roleRoutes = MAP_ROUTES.filter((r) => r.fromRole === mapScopeRole || r.toRole === mapScopeRole);
     const activeRoutes = mapRoute === 'ALL' ? roleRoutes : roleRoutes.filter((r) => r.id === mapRoute);
     const facIdSet = {}; activeRoutes.forEach((r) => { facIdSet[r.from] = true; facIdSet[r.to] = true; });
     const visibleFacs = FACILITIES.filter((f) => facIdSet[f.id]);
     const activeRouteIds = {}; activeRoutes.forEach((r) => { activeRouteIds[r.id] = true; });
-    const visibleTrucks = INITIAL_TRUCKS.filter((tr) => activeRouteIds[tr.routeId]);
+    const visibleTrucks = INITIAL_TRUCKS.filter((trK) => activeRouteIds[trK.routeId]);
 
     const focusedTruck = (selectedMapItem?.type === 'truck' && visibleTrucks.find((t) => t.id === selectedMapItem.data?.id)) || visibleTrucks[0];
     const focusedRoute = focusedTruck ? activeRoutes.find((r) => r.id === focusedTruck.routeId) || activeRoutes[0] : activeRoutes[0];
@@ -837,9 +1156,11 @@ export default function App() {
     const focusedTo = facMap[focusedRoute.to];
     const focusedProg = focusedTruck ? (focusedTruck.start + tick * focusedTruck.speed) % 1 : 0.5;
 
-    const avgLat = visibleFacs.reduce((s, f) => s + f.lat, 0) / Math.max(1, visibleFacs.length);
-    const avgLng = visibleFacs.reduce((s, f) => s + f.lng, 0) / Math.max(1, visibleFacs.length);
-    const centerW = toWorldPx(avgLat, avgLng, mapZoom);
+    const rawLat = visibleFacs.reduce((s, f) => s + f.lat, 0) / Math.max(1, visibleFacs.length);
+    const rawLng = visibleFacs.reduce((s, f) => s + f.lng, 0) / Math.max(1, visibleFacs.length);
+    const centerLat = Math.max(10.25, Math.min(11.15, rawLat));
+    const centerLng = Math.max(106.18, Math.min(106.95, rawLng));
+    const centerW = toWorldPx(centerLat, centerLng, mapZoom);
     const originX = centerW.x - MAP_W / 2; const originY = centerW.y - MAP_H / 2;
     const project = (lat, lng) => { const w = toWorldPx(lat, lng, mapZoom); return { x: w.x - originX, y: w.y - originY }; };
 
@@ -852,7 +1173,7 @@ export default function App() {
 
     return (
       <View>
-        <Header title={`Bản đồ giao hàng · Bên ${mapScopeRole}`} sub={`${visibleFacs.length} cơ sở · ${visibleTrucks.length} xe đang chạy`} onBack={() => go('home', 'home')} />
+        <Header title={`${tr.mapTitle} · ${mapScopeRole}`} sub={`${visibleFacs.length} cơ sở · ${visibleTrucks.length} xe đang chạy`} onBack={() => go('home', 'home')} />
         <View style={st.segWrap}>
           {['A', 'B', 'C', 'D'].map((r) => (
             <Pressable key={r} onPress={() => { setMapScopeRole(r); setMapRoute('ALL'); setSelectedMapItem(null); setMapZoom(r === 'C' || r === 'D' ? 9 : 8); }} style={[st.segItem, mapScopeRole === r && { backgroundColor: C.forest }]}>
@@ -880,22 +1201,26 @@ export default function App() {
                 <SketchIcon name="truck" size={18} color={C.forest} />
                 <View style={{ flex: 1, marginLeft: 8 }}>
                   <T bold numberOfLines={1} style={{ fontSize: 11.5 }}>{focusedTruck.id}: {focusedFrom.name} → {focusedTo.name}</T>
-                  <T numberOfLines={1} style={{ fontSize: 10.5, color: C.forest }}>Đang giao ({Math.round(focusedProg * 100)}%) · Dự kiến {focusedTruck.eta} · {focusedRoute.distance}</T>
+                  <T numberOfLines={1} style={{ fontSize: 10.5, color: C.forest }}>{focusedRoute.via} · {Math.round(focusedProg * 100)}%</T>
                 </View>
               </View>
             ) : null}
 
-            {visibleTrucks.map((tr) => {
-              const r = activeRoutes.find((x) => x.id === tr.routeId); if (!r) return null;
-              const fa = facMap[r.from]; const fb = facMap[r.to];
-              const prog = (tr.start + tick * tr.speed) % 1;
-              const pa = project(fa.lat, fa.lng); const pb = project(fb.lat, fb.lng);
-              const pt = project(fa.lat + (fb.lat - fa.lat) * prog, fa.lng + (fb.lng - fa.lng) * prog);
-              const isFocus = focusedTruck && focusedTruck.id === tr.id;
+            {visibleTrucks.map((trK) => {
+              const r = activeRoutes.find((x) => x.id === trK.routeId); if (!r) return null;
+              const prog = (trK.start + tick * trK.speed) % 1;
+              const { traveled, remaining } = splitPathAt(r.waypoints, prog);
+              const isFocus = focusedTruck && focusedTruck.id === trK.id;
               return (
-                <React.Fragment key={`l-${tr.id}`}>
-                  <SegmentLine x1={pt.x} y1={pt.y} x2={pb.x} y2={pb.y} color={r.color} thickness={isFocus ? 3.2 : 2} dashed opacity={isFocus ? 0.72 : 0.42} />
-                  <SegmentLine x1={pa.x} y1={pa.y} x2={pt.x} y2={pt.y} color={r.color} thickness={isFocus ? 4.2 : 2.8} opacity={isFocus ? 1 : 0.72} />
+                <React.Fragment key={`path-${trK.id}`}>
+                  {remaining.slice(0, -1).map((pt, i) => {
+                    const a = project(pt[0], pt[1]); const b = project(remaining[i + 1][0], remaining[i + 1][1]);
+                    return <SegmentLine key={`rem-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} color={r.color} thickness={isFocus ? 3 : 2} dashed opacity={isFocus ? 0.72 : 0.4} />;
+                  })}
+                  {traveled.slice(0, -1).map((pt, i) => {
+                    const a = project(pt[0], pt[1]); const b = project(traveled[i + 1][0], traveled[i + 1][1]);
+                    return <SegmentLine key={`trv-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} color={r.color} thickness={isFocus ? 4.2 : 2.6} opacity={isFocus ? 1 : 0.72} />;
+                  })}
                 </React.Fragment>
               );
             })}
@@ -913,16 +1238,16 @@ export default function App() {
               );
             })}
 
-            {visibleTrucks.map((tr) => {
-              const r = activeRoutes.find((x) => x.id === tr.routeId); if (!r) return null;
-              const fa = facMap[r.from]; const fb = facMap[r.to];
-              const prog = (tr.start + tick * tr.speed) % 1;
-              const p = project(fa.lat + (fb.lat - fa.lat) * prog, fa.lng + (fb.lng - fa.lng) * prog);
-              const isFocus = focusedTruck && focusedTruck.id === tr.id;
+            {visibleTrucks.map((trK) => {
+              const r = activeRoutes.find((x) => x.id === trK.routeId); if (!r) return null;
+              const prog = (trK.start + tick * trK.speed) % 1;
+              const { pos } = splitPathAt(r.waypoints, prog);
+              const p = project(pos[0], pos[1]);
+              const isFocus = focusedTruck && focusedTruck.id === trK.id;
               return (
-                <Pressable key={tr.id} onPress={() => setSelectedMapItem({ type: 'truck', data: tr })} style={{ position: 'absolute', left: p.x - 60, top: p.y - (isFocus ? 48 : 34), width: 120, alignItems: 'center', zIndex: isFocus ? 35 : 22 }}>
+                <Pressable key={trK.id} onPress={() => setSelectedMapItem({ type: 'truck', data: trK })} style={{ position: 'absolute', left: p.x - 60, top: p.y - (isFocus ? 48 : 34), width: 120, alignItems: 'center', zIndex: isFocus ? 35 : 22 }}>
                   <View style={[st.truckBubble, isFocus && { backgroundColor: C.ink, borderColor: '#fff' }]}>
-                    <T bold numberOfLines={1} style={{ fontSize: 9.5, color: isFocus ? '#fff' : C.ink }}>{tr.id} · {r.from}→{r.to} ({Math.round(prog * 100)}%)</T>
+                    <T bold numberOfLines={1} style={{ fontSize: 9.5, color: isFocus ? '#fff' : C.ink }}>{trK.id} · {r.from}→{r.to} ({Math.round(prog * 100)}%)</T>
                   </View>
                   <View style={[st.truckDot, isFocus && { backgroundColor: C.surface, borderColor: C.forest, width: 32, height: 32, borderRadius: 16 }]}>
                     <SketchIcon name="truck" size={isFocus ? 17 : 14} color={isFocus ? C.forest : '#fff'} stroke={1.6} />
@@ -933,7 +1258,7 @@ export default function App() {
 
             <View style={{ position: 'absolute', right: 8, bottom: 10, gap: 6, zIndex: 40 }}>
               <Pressable onPress={() => setMapZoom((z) => Math.min(11, z + 1))} style={st.mapCtrlBtn}><T bold style={{ fontSize: 16 }}>+</T></Pressable>
-              <Pressable onPress={() => setMapZoom((z) => Math.max(7, z - 1))} style={st.mapCtrlBtn}><T bold style={{ fontSize: 16 }}>−</T></Pressable>
+              <Pressable onPress={() => setMapZoom((z) => Math.max(8, z - 1))} style={st.mapCtrlBtn}><T bold style={{ fontSize: 16 }}>−</T></Pressable>
               <Pressable onPress={() => setSatellite((s) => !s)} style={[st.mapCtrlBtn, satellite && { backgroundColor: C.forest, borderColor: C.forest }]}><T bold style={{ fontSize: 9.5, color: satellite ? '#fff' : C.ink }}>{satellite ? 'BĐ' : 'VT'}</T></Pressable>
             </View>
           </View>
@@ -941,7 +1266,7 @@ export default function App() {
             <T style={{ fontSize: 11.5, color: C.mute }}>{satellite ? 'Ảnh vệ tinh' : 'Bản đồ đường'} · Zoom {mapZoom}</T>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <Pressable onPress={() => setMoving((m) => !m)} style={st.roleSwitch}><T bold style={{ fontSize: 11.5, color: C.forest }}>{moving ? 'Tạm dừng' : 'Tiếp tục'}</T></Pressable>
-              <Pressable onPress={() => Linking.openURL(getGMapDir(focusedFrom, focusedTo))} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>Google Maps ↗</T></Pressable>
+              <Pressable onPress={() => Linking.openURL(getGMapDir(focusedRoute))} style={st.roleSwitch}><T bold style={{ fontSize: 11.5 }}>Chỉ đường ↗</T></Pressable>
             </View>
           </View>
         </Card>
@@ -953,10 +1278,11 @@ export default function App() {
               <Tag label={focusedTruck.order} tone="gold" />
             </View>
             <T style={{ fontSize: 12.5, color: C.mute, marginTop: 4 }}>{focusedTruck.cargo} · Tài xế {focusedTruck.driver}</T>
+            <T style={{ fontSize: 11.5, color: C.forest, marginTop: 2 }}>Tuyến đường: {focusedRoute.via} ({focusedRoute.distance})</T>
             <View style={st.progressTrack}><View style={[st.progressFill, { width: `${Math.round(focusedProg * 100)}%` }]} /></View>
             <View style={{ marginTop: 4, gap: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.forest, marginRight: 8 }} /><T style={{ fontSize: 12 }}><T bold style={{ fontSize: 12 }}>Đã lấy hàng: </T>{focusedFrom.name} ({focusedFrom.id})</T></View>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.forest }}><T bold style={{ fontSize: 12, color: C.forest }}>Đang đi ({Math.round(focusedProg * 100)}%): </T>Tuyến {focusedRoute.from} → {focusedRoute.to}</T></View>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.forest }}><T bold style={{ fontSize: 12, color: C.forest }}>Đang chạy ({Math.round(focusedProg * 100)}%): </T>{focusedRoute.via}</T></View>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.line, marginRight: 8 }} /><T style={{ fontSize: 12, color: C.mute }}><T bold style={{ fontSize: 12, color: C.ink }}>Dự kiến đến ({focusedTruck.eta}): </T>{focusedTo.name} ({focusedTo.id})</T></View>
             </View>
           </Card>
@@ -964,17 +1290,17 @@ export default function App() {
 
         <Card>
           <T h style={{ fontSize: 14, marginBottom: 6 }}>Xe đang chạy của bên {mapScopeRole} ({visibleTrucks.length})</T>
-          {visibleTrucks.map((tr) => {
-            const r = MAP_ROUTES.find((x) => x.id === tr.routeId);
-            const prog = Math.round(((tr.start + tick * tr.speed) % 1) * 100);
-            const active = focusedTruck && focusedTruck.id === tr.id;
+          {visibleTrucks.map((trK) => {
+            const r = MAP_ROUTES.find((x) => x.id === trK.routeId);
+            const prog = Math.round(((trK.start + tick * trK.speed) % 1) * 100);
+            const active = focusedTruck && focusedTruck.id === trK.id;
             return (
-              <Pressable key={tr.id} onPress={() => setSelectedMapItem({ type: 'truck', data: tr })} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: active ? '#EDF3E4' : 'transparent', borderRadius: 6 }}>
+              <Pressable key={trK.id} onPress={() => setSelectedMapItem({ type: 'truck', data: trK })} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingHorizontal: 6, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: active ? '#EDF3E4' : 'transparent', borderRadius: 6 }}>
                 <SketchIcon name="truck" size={20} color={active ? C.forest : C.ink} />
                 <View style={{ flex: 1, marginLeft: 10 }}>
-                  <T bold style={{ fontSize: 13 }}>{tr.id} ({tr.plate}) · {r?.from} → {r?.to}</T>
-                  <T style={{ fontSize: 11.5, color: C.mute }}>{facMap[r?.from]?.name} → {facMap[r?.to]?.name}</T>
-                  <T style={{ fontSize: 11, color: C.forest }}>{tr.cargo} · Dự kiến {tr.eta}</T>
+                  <T bold style={{ fontSize: 13 }}>{trK.id} ({trK.plate}) · {r?.from} → {r?.to}</T>
+                  <T style={{ fontSize: 11.5, color: C.mute }}>{r?.via}</T>
+                  <T style={{ fontSize: 11, color: C.forest }}>{trK.cargo} · Dự kiến {trK.eta}</T>
                 </View>
                 <Tag label={`${prog}%`} tone={active ? 'gold' : 'green'} />
               </Pressable>
@@ -991,14 +1317,14 @@ export default function App() {
             </View>
           ))}
         </Card>
-        <DemoFootnote text="Vị trí xe & cơ sở được mô phỏng trên nền Google Maps thật (Demo data)." />
+        <DemoFootnote text={tr.vnOnlyNote} />
       </View>
     );
   };
 
   const renderEsg = () => (
     <View>
-      <Header title="Báo cáo ESG" sub="Tác động môi trường & cộng đồng" onBack={() => go('home', 'home')} />
+      <Header title={tr.esgTitle} sub="Tác động môi trường & cộng đồng" onBack={() => go('home', 'home')} />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>Bã mía tái sử dụng</T><T h style={{ fontSize: 20, color: C.forest, marginTop: 4 }}>1.260 tấn</T></Card>
         <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>CO₂e ước tính giảm</T><T h style={{ fontSize: 20, color: C.blue, marginTop: 4 }}>945 tấn</T></Card>
@@ -1027,7 +1353,7 @@ export default function App() {
           </View>
         ))}
       </Card>
-      <DemoFootnote text="Số liệu ESG, CO₂e & điểm E/S/G là dữ liệu mẫu (Demo data)." />
+      <DemoFootnote text={tr.demoFoot} />
     </View>
   );
 
@@ -1035,7 +1361,7 @@ export default function App() {
     const active = MONTHLY_VOL[statMonth];
     return (
       <View>
-        <Header title="Thống kê" sub="Sản lượng & cơ cấu đối tác" />
+        <Header title={tr.statsTitle} sub="Sản lượng & cơ cấu đối tác" />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>Tổng bã mía giao dịch</T><T h style={{ fontSize: 20, color: C.forest, marginVertical: 4 }}>1.260 tấn</T><T style={{ fontSize: 11.5, color: C.forest }}>+18% so với quý trước</T></Card>
           <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>Số đơn hoàn tất</T><T h style={{ fontSize: 20, marginVertical: 4 }}>48 đơn</T><T style={{ fontSize: 11.5, color: C.forest }}>+25% so với quý trước</T></Card>
@@ -1063,22 +1389,59 @@ export default function App() {
             ))}
           </View>
         </Card>
-        <Btn title="Xem chi tiết ESG Dashboard" onPress={() => go('esg', 'home')} />
-        <DemoFootnote text="Số liệu thống kê 6 tháng gần nhất là dữ liệu mẫu (Demo data)." />
+        <Btn title={tr.esgTitle} onPress={() => go('esg', 'home')} />
+        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
 
-  const screens = { role: renderRole, loop: renderLoop, home: renderHome, market: renderMarket, detail: renderDetail, orders: renderOrders, chat: renderChat, map: renderMap, esg: renderEsg, stats: renderStats };
-  const showNav = view !== 'role';
+  const NAV_TABS = [
+    { key: 'home', label: tr.tabHome, icon: 'home' },
+    { key: 'orders', label: tr.tabOrders, icon: 'box' },
+    { key: 'map', label: tr.tabMap, icon: 'map' },
+    { key: 'chat', label: tr.tabChat, icon: 'chat' },
+    { key: 'stats', label: tr.tabStats, icon: 'chart' },
+  ];
+
+  const screens = { auth: renderAuth, role: renderRole, loop: renderLoop, home: renderHome, market: renderMarket, detail: renderDetail, orders: renderOrders, chat: renderChat, map: renderMap, esg: renderEsg, stats: renderStats };
+  const showNav = view !== 'role' && view !== 'auth';
 
   return (
     <View style={st.safe}>
       <StatusBar barStyle="dark-content" backgroundColor={C.bg} />
       <View style={st.frame}>
         <ScrollView contentContainerStyle={{ padding: 15, paddingBottom: view === 'detail' ? 162 : showNav ? 88 : 28 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {(screens[view] || renderHome)()}
+          {(screens[view] || renderAuth)()}
         </ScrollView>
+
+        <Modal visible={langOpen} transparent animationType="fade" onRequestClose={() => setLangOpen(false)}>
+          <Pressable onPress={() => setLangOpen(false)} style={st.modalBg}>
+            <Pressable onPress={(e) => e.stopPropagation()} style={st.modalCard}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <T h style={{ fontSize: 16.5 }}>{tr.langTitle}</T>
+                <Pressable onPress={() => setLangOpen(false)}><T bold style={{ fontSize: 18 }}>✕</T></Pressable>
+              </View>
+              <View style={st.listGroup}>
+                {LANGS.map((l, i) => {
+                  const active = l.code === lang;
+                  return (
+                    <Pressable key={l.code} onPress={() => { setLang(l.code); setLangOpen(false); showToast(`${l.flag} ${l.label}`); }} style={[st.roleRow, i > 0 && { borderTopWidth: 1, borderTopColor: C.line }, active && { backgroundColor: '#EDF3E4' }]}>
+                      <T style={{ fontSize: 22, marginRight: 12 }}>{l.flag}</T>
+                      <View style={{ flex: 1 }}>
+                        <T bold={active} style={{ fontSize: 14.5, color: active ? C.forest : C.ink }}>{l.label}</T>
+                        {i === 0 ? <T style={{ fontSize: 11, color: C.mute }}>Ưu tiên mặc định</T> : null}
+                      </View>
+                      <View style={[st.radio, active && { borderColor: C.forest, backgroundColor: C.forest }]}>
+                        {active ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} /> : null}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </Pressable>
+          </Pressable>
+        </Modal>
+
         {toast ? <View pointerEvents="none" style={[st.toastWrap, { bottom: view === 'detail' ? 144 : 78 }]}><View style={st.toast}><T style={{ color: '#FCFBF6', fontSize: 12.5 }}>{toast}</T></View></View> : null}
         {view === 'detail' ? (
           <View style={st.stickyBar}>
@@ -1086,8 +1449,8 @@ export default function App() {
               <T style={{ fontSize: 11, color: C.mute }}>Tạm tính ({fmtQty(qty)}) · Giá tham khảo</T>
               <T h numberOfLines={1} style={{ fontSize: 14, color: C.forest }}>{fmt(selectedItem.lo * qty)} – {fmt(selectedItem.hi * qty)}đ</T>
             </View>
-            <Btn alt title="Chat" onPress={() => go('chat', 'chat')} style={{ minHeight: 42, paddingHorizontal: 14, marginRight: 8 }} />
-            <Btn title="Đặt hàng" onPress={placeOrder} style={{ minHeight: 42, paddingHorizontal: 16 }} />
+            <Btn alt title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 42, paddingHorizontal: 14, marginRight: 8 }} />
+            <Btn title={tr.placeOrder} onPress={placeOrder} style={{ minHeight: 42, paddingHorizontal: 16 }} />
           </View>
         ) : null}
         {showNav ? (
@@ -1120,7 +1483,8 @@ const st = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   iconBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   brandRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  roleSwitch: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  langPill: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 6 },
+  roleSwitch: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 6 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.8, borderColor: C.line, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 10, paddingVertical: 11, paddingHorizontal: 12, marginBottom: 14 },
   searchInputBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 10 },
@@ -1136,8 +1500,6 @@ const st = StyleSheet.create({
   segItem: { flex: 1, alignItems: 'center', paddingVertical: 7, borderRadius: 7 },
   switchRow: { flexDirection: 'row', alignItems: 'center' },
   loopCanvas: { width: 320, height: 260, position: 'relative' },
-  loopRing: { position: 'absolute', left: 52, top: 22, width: 216, height: 216, borderRadius: 108, borderWidth: 1.5, borderColor: C.line, borderStyle: 'dashed', backgroundColor: C.bg },
-  loopCenter: { position: 'absolute', left: 108, top: 104, width: 104, alignItems: 'center' },
   loopNode: { position: 'absolute', width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
   mapPin: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   truckDot: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.forest, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
