@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, Image, ScrollView, Pressable, TextInput, Switch, Modal,
-  StyleSheet, Platform, StatusBar, Linking,
+  StyleSheet, Platform, StatusBar, Linking, useWindowDimensions,
 } from 'react-native';
 
 // Logo Strawvolution 320x320 mượt anti-aliased trên nền bã mía (#E8E0CB)
@@ -32,6 +32,8 @@ const F = {
   heading: Platform.select({ ios: 'System', android: 'sans-serif-medium', web: '"Poppins", system-ui, sans-serif' }),
   body: Platform.select({ ios: 'System', android: 'sans-serif', web: '"Inter", system-ui, sans-serif' }),
 };
+const SAFE_TOP = Platform.OS === 'ios' ? 52 : Platform.OS === 'android' ? Math.max(StatusBar.currentHeight || 0, 38) : 0;
+const SAFE_BOTTOM = Platform.OS === 'ios' ? 24 : Platform.OS === 'android' ? 48 : 8;
 
 const fmt = (n) => { try { return Number(n).toLocaleString('vi-VN'); } catch { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); } };
 const fmtQty = (kg, tonUnit = 'tấn') => (kg >= 1000 ? `${kg / 1000} ${tonUnit}` : `${kg} kg`);
@@ -82,7 +84,7 @@ const I18N = {
     readyStock: 'Sẵn', leftStock: 'Còn', tonUnit: 'tấn', curUnit: 'đ/kg', curShort: 'đ',
     sellNote: 'Lưu tạm để dùng thử (Bước 2 sẽ nối Supabase).',
     volTonsLbl: 'Sản lượng (tấn)', locLbl: 'Tỉnh / Khu vực',
-    demoPostSub: 'Tin đăng thử · Demo data', yourListing: 'Tin của bạn', postOk: 'Đã đăng tin mẫu vào sàn',
+    demoPostSub: 'Mới đăng', yourListing: 'Tin của bạn', postOk: 'Đã đăng tin lên sàn',
     coaTitle: 'Phiếu kiểm định chất lượng', stdLbl: 'Chuẩn', pickQty: 'Chọn khối lượng',
     estLbl: 'Tạm tính', refLbl: 'Giá tham khảo',
     orderPrefix: 'Đơn', ordersCount: 'đơn hàng',
@@ -92,8 +94,8 @@ const I18N = {
     etaWait: 'Chờ đối tác xác nhận', etaConfirmed: 'Đối tác đã xác nhận', etaShipping: 'Xe đang giao hàng', etaDone: 'Đã giao thành công',
     etaToday1430: 'Dự kiến giao 14:30 hôm nay', etaWaitLot: 'Đang chờ xác nhận lô hàng',
     online: 'Đang hoạt động', offline: 'Ngoại tuyến', justNow: 'Vừa xong', yesterday: 'Hôm qua',
-    attachCoa: 'Đính kèm phiếu kiểm định mẫu (PDF)', msgPh: 'Nhập tin nhắn…',
-    autoReply: 'Ok bạn, bên mình kiểm tra kho rồi báo lại ngay nhé.', coaSent: 'Đã gửi phiếu kiểm định mẫu',
+    attachCoa: 'Đính kèm phiếu kiểm định (PDF)', msgPh: 'Nhập tin nhắn…',
+    autoReply: 'Ok bạn, bên mình kiểm tra kho rồi báo lại ngay nhé.', coaSent: 'Đã gửi phiếu kiểm định',
     mapMyTab: 'Đơn của tôi', mapFindTab: 'Tìm đối tác kết nối',
     mapMySub: 'xe của bạn', mapFindSub: 'đối tác quanh khu vực',
     mapPrivNote: 'Bảo mật riêng tư · Chỉ hiện lộ trình của', mapPrivTail: 'ẩn tuyến của doanh nghiệp khác.',
@@ -117,6 +119,38 @@ const I18N = {
     demoFoot: 'Dữ liệu mẫu (Demo data) · Giá hiển thị là giá tham khảo bán lẻ.',
     vnOnlyNote: 'Lộ trình mô phỏng theo quốc lộ & cao tốc (Demo data).',
     mapHl: 'vi',
+    tabEcoShop: 'Sản phẩm', tabMyBuys: 'Đơn mua', tabMyEsg: 'ESG cá nhân',
+    scReportStock: 'Báo tồn kho', scPostEco: 'Đăng SP xanh', scPostAgri: 'Nông sản',
+    scBulkSource: 'Nguồn bã mía', scPickupMap: 'Lịch thu gom', scEcoRec: 'Gợi ý SP xanh',
+    ecoRecTitle: 'Gợi ý sản phẩm tái chế & xanh', ecoRecSub: 'Thân thiện môi trường từ C & nông sản A',
+    ecoShopTitle: 'Sản phẩm xanh & tái chế', ecoMyTitle: 'Sản phẩm của tôi',
+    rawMarketTab: 'Bã mía thô (sỉ)', ecoMarketTab: 'SP tái chế / Xanh',
+    addToCart: 'Thêm vào giỏ', cartTitle: 'Giỏ hàng của bạn', checkoutBtn: 'Thanh toán & đặt đơn',
+    cartAdded: 'Đã thêm vào giỏ hàng', cartEmpty: 'Giỏ hàng đang trống',
+    postEcoBtn: 'Đăng SP mới', postTypeRaw: 'Bã mía thô / Tồn kho', postTypeEco: 'SP tái chế / Nông sản',
+    ecoNameLbl: 'Tên sản phẩm', ecoPriceLbl: 'Giá bán lẻ (đ/đơn vị)', ecoUnitLbl: 'Đơn vị (hộp, lốc, túi…)',
+    ecoPostOk: 'Đã đăng sản phẩm mới',
+    buySellBadge: 'Mua & Bán', buyOnlyBadge: 'Đơn mua', orderTypeBuy: 'Đơn mua', orderTypeSell: 'Đơn bán',
+    schedulePickup: 'Đặt lịch thu gom', pickupTitle: 'Đặt lịch thu gom bã mía',
+    pickupDateLbl: 'Ngày & khung giờ thu gom', pickupAddrLbl: 'Điểm thu gom',
+    pickupOk: 'Đã đặt lịch thu gom',
+    esgBasicTag: 'ESG Cơ bản', esgProTag: 'ESG Chuyên sâu', esgPersonalTag: 'ESG Cá nhân',
+    esgBasicNote: 'Báo cáo cơ bản cho Nông dân (A) & Đơn vị thu mua (B). Nâng vai trò C để xem báo cáo chuyên sâu.',
+    esgProBadge: 'Đầy đủ chỉ số E/S/G & đối chiếu kiểm toán cho Nhà sản xuất (C)',
+    esgPersonalSub: 'Tác động xanh cá nhân của bạn',
+    esgPItems: 'SP tái chế đã dùng', esgPPlastic: 'Nhựa 1 lần thay thế', esgPCo2: 'CO₂e cá nhân giảm', esgPScore: 'Điểm sống xanh',
+    esgPNote: 'Mỗi đơn ống hút/hộp bã mía bạn mua giúp giảm rác thải nhựa và hỗ trợ nông dân A.',
+    statsRevSub: 'Doanh thu, quản lý lô hàng & đối soát',
+    statsRevCard: 'Doanh thu ước tính', statsLotsTitle: 'Quản lý lô hàng & đối soát',
+    lotReconciled: 'Đã đối soát', lotPending: 'Chờ đối soát',
+    ecoNames: {
+      e1: 'Ống hút bã mía (hộp 100 cái)', e2: 'Hộp cơm bã mía 3 ngăn (lốc 50)',
+      e3: 'Khay & ly sinh học bã mía (lốc 50)', e4: 'Mía hữu cơ & phân ủ bã mía (túi 5 kg)',
+    },
+    ecoSubs: {
+      e1: 'Phân huỷ sinh học · Không mềm trong nước', e2: 'Chịu nhiệt 120°C · Dùng lò vi sóng',
+      e3: '100% sợi bã mía ép tự nhiên', e4: 'Trồng hữu cơ trực tiếp từ nông trại A',
+    },
     roles: { A: 'Nông dân', B: 'Thương lái / Thu mua', C: 'Nhà sản xuất', D: 'Người tiêu dùng' },
     roleInfo: {
       A: { desc: 'Cung cấp mía và bã mía sau thu hoạch.', provides: 'Mía cây, bã mía ẩm cho B & bán thẳng cho D', receives: 'Sợi/phân hữu cơ hoàn trả từ B, C và D', conn: 'A ⇄ B · A ⇄ D · Nhận hoàn trả C → A', count: '142 hộ' },
@@ -181,7 +215,7 @@ const I18N = {
     readyStock: 'Stock', leftStock: 'Left', tonUnit: 'tons', curUnit: 'VND/kg', curShort: 'VND',
     sellNote: 'Saved locally for demo (Step 2 connects Supabase).',
     volTonsLbl: 'Quantity (tons)', locLbl: 'Province / Area',
-    demoPostSub: 'Sample listing · Demo data', yourListing: 'Your listing', postOk: 'Demo listing published',
+    demoPostSub: 'New listing', yourListing: 'Your listing', postOk: 'Listing published',
     coaTitle: 'Quality Inspection (COA)', stdLbl: 'Spec', pickQty: 'Select Quantity',
     estLbl: 'Estimate', refLbl: 'Reference price',
     orderPrefix: 'Order', ordersCount: 'orders',
@@ -191,8 +225,8 @@ const I18N = {
     etaWait: 'Awaiting partner confirmation', etaConfirmed: 'Confirmed by partner', etaShipping: 'Truck in transit', etaDone: 'Delivered successfully',
     etaToday1430: 'ETA 14:30 today', etaWaitLot: 'Awaiting lot confirmation',
     online: 'Online', offline: 'Offline', justNow: 'Just now', yesterday: 'Yesterday',
-    attachCoa: 'Attach sample COA certificate (PDF)', msgPh: 'Type a message…',
-    autoReply: 'Got it! Checking our warehouse stock and will reply shortly.', coaSent: 'Sample COA certificate sent',
+    attachCoa: 'Attach COA certificate (PDF)', msgPh: 'Type a message…',
+    autoReply: 'Got it! Checking our warehouse stock and will reply shortly.', coaSent: 'COA certificate sent',
     mapMyTab: 'My Orders', mapFindTab: 'Find Partners',
     mapMySub: 'your trucks', mapFindSub: 'partners nearby',
     mapPrivNote: 'Private view · Showing only routes of', mapPrivTail: 'other companies hidden.',
@@ -216,6 +250,38 @@ const I18N = {
     demoFoot: 'Demo data · Prices shown are retail reference ranges.',
     vnOnlyNote: 'Simulated road delivery routes along main highways (Demo data).',
     mapHl: 'en',
+    tabEcoShop: 'Eco Shop', tabMyBuys: 'My Orders', tabMyEsg: 'My ESG',
+    scReportStock: 'Report Stock', scPostEco: 'Post Eco Item', scPostAgri: 'Agri Goods',
+    scBulkSource: 'Bulk Bagasse', scPickupMap: 'Pickup Map', scEcoRec: 'Eco Picks',
+    ecoRecTitle: 'Recommended Eco & Recycled Products', ecoRecSub: 'Eco goods from C & organic produce from A',
+    ecoShopTitle: 'Recycled & Eco Products', ecoMyTitle: 'My Eco Listings',
+    rawMarketTab: 'Raw Bagasse (Bulk)', ecoMarketTab: 'Eco / Recycled',
+    addToCart: 'Add to Cart', cartTitle: 'Your Cart', checkoutBtn: 'Checkout & Order',
+    cartAdded: 'Added to cart', cartEmpty: 'Your cart is empty',
+    postEcoBtn: 'Post Product', postTypeRaw: 'Raw Bagasse / Stock', postTypeEco: 'Recycled / Organic Item',
+    ecoNameLbl: 'Product name', ecoPriceLbl: 'Retail price (VND/unit)', ecoUnitLbl: 'Unit (box, pack, bag…)',
+    ecoPostOk: 'Product published',
+    buySellBadge: 'Buy & Sell', buyOnlyBadge: 'Buy Orders', orderTypeBuy: 'Buy', orderTypeSell: 'Sell',
+    schedulePickup: 'Schedule Pickup', pickupTitle: 'Schedule Bagasse Pickup',
+    pickupDateLbl: 'Pickup date & time window', pickupAddrLbl: 'Pickup location',
+    pickupOk: 'Pickup scheduled',
+    esgBasicTag: 'Basic ESG', esgProTag: 'Advanced ESG', esgPersonalTag: 'Personal ESG',
+    esgBasicNote: 'Basic ESG summary for Farmers (A) & Vendors (B). Switch to C for full audit-grade ESG.',
+    esgProBadge: 'Full E/S/G breakdown & circular audit metrics for Manufacturers (C)',
+    esgPersonalSub: 'Your personal green impact',
+    esgPItems: 'Eco items used', esgPPlastic: 'Single-use plastic avoided', esgPCo2: 'Personal CO₂e saved', esgPScore: 'Green Living Score',
+    esgPNote: 'Every bagasse straw or meal box you choose reduces plastic waste and supports farmers.',
+    statsRevSub: 'Revenue, lot management & reconciliation',
+    statsRevCard: 'Est. Revenue', statsLotsTitle: 'Lot Management & Reconciliation',
+    lotReconciled: 'Reconciled', lotPending: 'Pending',
+    ecoNames: {
+      e1: 'Bagasse Straws (Box of 100)', e2: '3-Compartment Bagasse Box (50 pcs)',
+      e3: 'Bio Bagasse Trays & Cups (50 pcs)', e4: 'Organic Cane & Bagasse Compost (5 kg)',
+    },
+    ecoSubs: {
+      e1: 'Biodegradable · Stays firm in drinks', e2: 'Heat-resistant 120°C · Microwave safe',
+      e3: '100% natural molded bagasse fiber', e4: 'Organic produce directly from Farm A',
+    },
     roles: { A: 'Farmers', B: 'Vendors / Collectors', C: 'Manufacturers', D: 'Consumers' },
     roleInfo: {
       A: { desc: 'Supply sugarcane and post-harvest bagasse.', provides: 'Sugarcane & wet bagasse to B; direct sales to D', receives: 'Returned fiber & compost from B, C, and D', conn: 'A ⇄ B · A ⇄ D · Receive C → A returns', count: '142 farms' },
@@ -315,6 +381,38 @@ const I18N = {
     demoFoot: 'デモデータ · 表示価格は参考小売価格です。',
     vnOnlyNote: '主要道路沿いの配送ルート（デモデータ）。',
     mapHl: 'ja',
+    tabEcoShop: 'エコ商品', tabMyBuys: '購入履歴', tabMyEsg: '個人ESG',
+    scReportStock: '在庫登録', scPostEco: '再生品出品', scPostAgri: '農産物',
+    scBulkSource: '原料調達', scPickupMap: '集荷マップ', scEcoRec: 'おすすめエコ',
+    ecoRecTitle: 'おすすめ再生・エコ商品', ecoRecSub: '工場Cの再生品・農家Aの有機品',
+    ecoShopTitle: '再生・エコ商品', ecoMyTitle: '自分の商品管理',
+    rawMarketTab: '原料バガス（大量）', ecoMarketTab: '再生・エコ商品',
+    addToCart: 'カートに入れる', cartTitle: 'ショッピングカート', checkoutBtn: '決済して注文',
+    cartAdded: 'カートに追加しました', cartEmpty: 'カートは空です',
+    postEcoBtn: '商品を出品', postTypeRaw: '原料バガス／在庫', postTypeEco: '再生品／農産物',
+    ecoNameLbl: '商品名', ecoPriceLbl: '小売価格 (VND/単位)', ecoUnitLbl: '単位（箱・袋など）',
+    ecoPostOk: 'デモ商品を公開しました',
+    buySellBadge: '売買管理', buyOnlyBadge: '購入のみ', orderTypeBuy: '購入', orderTypeSell: '販売',
+    schedulePickup: '集荷予約', pickupTitle: 'バガス集荷を予約',
+    pickupDateLbl: '集荷日時', pickupAddrLbl: '集荷場所',
+    pickupOk: '集荷を予約しました',
+    esgBasicTag: '基本ESG', esgProTag: '詳細ESG', esgPersonalTag: '個人ESG',
+    esgBasicNote: '農家(A)・業者(B)向けの基本ESGレポートです。製造工場(C)では詳細版が表示されます。',
+    esgProBadge: '製造工場(C)向けのE/S/G詳細スコア・循環監査レポート',
+    esgPersonalSub: 'あなたのエコ貢献度',
+    esgPItems: '利用した再生品', esgPPlastic: '削減プラスチック', esgPCo2: '個人CO₂e削減', esgPScore: 'エコスコア',
+    esgPNote: 'バガスストローや容器を選ぶことでプラスチック削減と農家支援につながります。',
+    statsRevSub: '売上・ロット管理・照合',
+    statsRevCard: '推定売上', statsLotsTitle: 'ロット管理・照合状況',
+    lotReconciled: '照合済み', lotPending: '確認待ち',
+    ecoNames: {
+      e1: 'バガスストロー（100本入）', e2: 'バガス弁当容器 3仕切（50個）',
+      e3: 'バガストレイ＆カップ（50個）', e4: '有機サトウキビ＆堆肥（5kg袋）',
+    },
+    ecoSubs: {
+      e1: '生分解性・飲み物でふやけにくい', e2: '耐熱120℃・電子レンジ対応',
+      e3: '天然バガス繊維100%成形', e4: '農家Aから直送の有機農産物',
+    },
     roles: { A: '農家', B: '集荷・業者', C: '製造工場', D: '消費者' },
     roleInfo: {
       A: { desc: '収穫後のサトウキビとバガスを供給。', provides: 'Bへ湿潤バガス供給・Dへ直販', receives: 'B・C・Dからの繊維・堆肥返還', conn: 'A ⇄ B · A ⇄ D · C → A 還元', count: '142 軒' },
@@ -414,6 +512,38 @@ const I18N = {
     demoFoot: '데모 데이터 · 표시 가격은 참고용입니다.',
     vnOnlyNote: '주요 도로 기준 배송 경로 시뮬레이션 (데모 데이터).',
     mapHl: 'ko',
+    tabEcoShop: '친환경샵', tabMyBuys: '구매내역', tabMyEsg: '개인ESG',
+    scReportStock: '재고등록', scPostEco: '재생품등록', scPostAgri: '농산물',
+    scBulkSource: '대량원료', scPickupMap: '수거지도', scEcoRec: '친환경추천',
+    ecoRecTitle: '추천 재활용 · 친환경 제품', ecoRecSub: '제조사 C 재생품 및 농가 A 유기농품',
+    ecoShopTitle: '친환경 · 재활용 제품', ecoMyTitle: '내 상품 관리',
+    rawMarketTab: '원료 바가스 (대량)', ecoMarketTab: '재활용 / 친환경',
+    addToCart: '장바구니 담기', cartTitle: '장바구니', checkoutBtn: '결제 및 주문',
+    cartAdded: '장바구니에 담았습니다', cartEmpty: '장바구니가 비어 있습니다',
+    postEcoBtn: '상품 등록', postTypeRaw: '원료 바가스 / 재고', postTypeEco: '재활용품 / 농산물',
+    ecoNameLbl: '상품명', ecoPriceLbl: '소매가 (VND/단위)', ecoUnitLbl: '단위 (박스, 팩, 포대…)',
+    ecoPostOk: '데모 상품이 등록되었습니다',
+    buySellBadge: '구매 & 판매', buyOnlyBadge: '구매 전용', orderTypeBuy: '구매', orderTypeSell: '판매',
+    schedulePickup: '수거 예약', pickupTitle: '바가스 수거 일정 예약',
+    pickupDateLbl: '수거 날짜 및 시간', pickupAddrLbl: '수거 위치',
+    pickupOk: '수거 일정이 예약되었습니다',
+    esgBasicTag: '기본 ESG', esgProTag: '심화 ESG', esgPersonalTag: '개인 ESG',
+    esgBasicNote: '농부(A) 및 유통사(B)용 기본 ESG 요약입니다. 제조사(C)에서 심화 리포트를 확인할 수 있습니다.',
+    esgProBadge: '제조사(C)용 전체 E/S/G 분석 및 순환 감사 지표',
+    esgPersonalSub: '나의 친환경 기여도',
+    esgPItems: '사용한 친환경품', esgPPlastic: '줄인 일회용 플라스틱', esgPCo2: '개인 CO₂e 감축', esgPScore: '그린 라이프 점수',
+    esgPNote: '바가스 빨대와 용기를 선택할 때마다 플라스틱을 줄이고 농가를 돕습니다.',
+    statsRevSub: '매출, 로트 관리 및 정산',
+    statsRevCard: '예상 매출', statsLotsTitle: '로트 관리 및 정산 현황',
+    lotReconciled: '정산 완료', lotPending: '대기 중',
+    ecoNames: {
+      e1: '바가스 빨대 (100개입)', e2: '3칸 바가스 도시락 용기 (50개)',
+      e3: '바이오 바가스 트레이 & 컵 (50개)', e4: '유기농 사탕수수 & 퇴비 (5kg)',
+    },
+    ecoSubs: {
+      e1: '생분해성 · 음료에 잘 눅눅해지지 않음', e2: '내열 120°C · 전자레인지 사용 가능',
+      e3: '100% 천연 바가스 섬유 성형', e4: '농장 A 직송 유기농 농산물',
+    },
     roles: { A: '농부', B: '수집·유통사', C: '제조사', D: '소비자' },
     roleInfo: {
       A: { desc: '수확 후 사탕수수 및 바가스 공급.', provides: 'B에 습식 바가스 공급 · D에 직판', receives: 'B·C·D에서 반환된 섬유·퇴비', conn: 'A ⇄ B · A ⇄ D · C → A 반환', count: '142 농가' },
@@ -513,6 +643,38 @@ const I18N = {
     demoFoot: '演示数据 · 价格为参考零售区间。',
     vnOnlyNote: '按公路主干道模拟的配送路线（演示数据）。',
     mapHl: 'zh-CN',
+    tabEcoShop: '环保商城', tabMyBuys: '我的买单', tabMyEsg: '个人ESG',
+    scReportStock: '上报库存', scPostEco: '发布再生品', scPostAgri: '有机农产',
+    scBulkSource: '大宗蔗渣', scPickupMap: '预约回收', scEcoRec: '环保推荐',
+    ecoRecTitle: '推荐再生与环保产品', ecoRecSub: '来自厂家C的环保制品与农户A的有机农产',
+    ecoShopTitle: '再生与环保产品', ecoMyTitle: '我的商品管理',
+    rawMarketTab: '原料蔗渣（大宗）', ecoMarketTab: '再生 / 环保品',
+    addToCart: '加入购物车', cartTitle: '我的购物车', checkoutBtn: '结算并下单',
+    cartAdded: '已加入购物车', cartEmpty: '购物车为空',
+    postEcoBtn: '发布新品', postTypeRaw: '原料蔗渣 / 库存', postTypeEco: '再生品 / 农产品',
+    ecoNameLbl: '产品名称', ecoPriceLbl: '零售价 (VND/件)', ecoUnitLbl: '单位（盒、提、袋…）',
+    ecoPostOk: '已发布示例产品',
+    buySellBadge: '买与卖', buyOnlyBadge: '仅买单', orderTypeBuy: '买入', orderTypeSell: '卖出',
+    schedulePickup: '预约上门回收', pickupTitle: '预约蔗渣回收',
+    pickupDateLbl: '回收日期与时段', pickupAddrLbl: '回收地点',
+    pickupOk: '已预约回收',
+    esgBasicTag: '基础 ESG', esgProTag: '深度 ESG', esgPersonalTag: '个人 ESG',
+    esgBasicNote: '面向农户(A)与收购商(B)的基础ESG摘要；切换至厂家(C)可查看深度审计报告。',
+    esgProBadge: '面向生产厂家(C)的完整 E/S/G 评分与循环审计指标',
+    esgPersonalSub: '您的个人绿色贡献',
+    esgPItems: '已用环保制品', esgPPlastic: '替代一次性塑料', esgPCo2: '个人减排 CO₂e', esgPScore: '绿色生活分',
+    esgPNote: '每一次选择蔗渣吸管或餐盒，都在减少塑料污染并支持本地农户。',
+    statsRevSub: '营收统计、批次管理与对账',
+    statsRevCard: '预估营收', statsLotsTitle: '批次管理与对账',
+    lotReconciled: '已对账', lotPending: '待对账',
+    ecoNames: {
+      e1: '蔗渣环保吸管（100支装）', e2: '三格蔗渣餐盒（50只装）',
+      e3: '蔗渣生物托盘与纸杯（50套）', e4: '有机甘蔗与蔗渣堆肥（5公斤袋）',
+    },
+    ecoSubs: {
+      e1: '可生物降解 · 泡水不易软化', e2: '耐热120°C · 可微波加热',
+      e3: '100%天然蔗渣纤维压制', e4: '农场A直供有机农产品',
+    },
     roles: { A: '农户', B: '收购商', C: '生产厂家', D: '消费者' },
     roleInfo: {
       A: { desc: '提供收获后的甘蔗与蔗渣。', provides: '向B供应湿蔗渣并向D直销', receives: '接收B、C、D返还的纤维与堆肥', conn: 'A ⇄ B · A ⇄ D · 接收 C → A 返还', count: '142 户' },
@@ -612,6 +774,38 @@ const I18N = {
     demoFoot: 'ข้อมูลตัวอย่าง (Demo data) · ราคาเป็นราคาอ้างอิง',
     vnOnlyNote: 'เส้นทางจำลองตามถนนสายหลัก (ข้อมูลตัวอย่าง)',
     mapHl: 'th',
+    tabEcoShop: 'สินค้ารักษ์โลก', tabMyBuys: 'คำสั่งซื้อ', tabMyEsg: 'ESG ส่วนตัว',
+    scReportStock: 'แจ้งสต็อก', scPostEco: 'ลงสินค้ารักษ์โลก', scPostAgri: 'เกษตรอินทรีย์',
+    scBulkSource: 'แหล่งกากอ้อย', scPickupMap: 'นัดรับของ', scEcoRec: 'แนะนำสินค้า',
+    ecoRecTitle: 'แนะนำสินค้ารีไซเคิลและรักษ์โลก', ecoRecSub: 'สินค้าจากโรงงาน C และเกษตรอินทรีย์ A',
+    ecoShopTitle: 'สินค้ารีไซเคิลและรักษ์โลก', ecoMyTitle: 'จัดการสินค้าของฉัน',
+    rawMarketTab: 'กากอ้อยดิบ (ส่ง)', ecoMarketTab: 'สินค้ารีไซเคิล/อินทรีย์',
+    addToCart: 'ใส่ตะกร้า', cartTitle: 'ตะกร้าสินค้า', checkoutBtn: 'ชำระเงินและสั่งซื้อ',
+    cartAdded: 'เพิ่มลงตะกร้าแล้ว', cartEmpty: 'ตะกร้าว่างอยู่',
+    postEcoBtn: 'ลงขายสินค้า', postTypeRaw: 'กากอ้อยดิบ / สต็อก', postTypeEco: 'สินค้ารีไซเคิล / เกษตร',
+    ecoNameLbl: 'ชื่อสินค้า', ecoPriceLbl: 'ราคาปลีก (VND/หน่วย)', ecoUnitLbl: 'หน่วย (กล่อง, แพ็ค, ถุง…)',
+    ecoPostOk: 'ลงขายสินค้าตัวอย่างแล้ว',
+    buySellBadge: 'ซื้อ & ขาย', buyOnlyBadge: 'คำสั่งซื้อเท่านั้น', orderTypeBuy: 'ซื้อ', orderTypeSell: 'ขาย',
+    schedulePickup: 'นัดหมายรถรับ', pickupTitle: 'นัดหมายรถรับกากอ้อย',
+    pickupDateLbl: 'วันและเวลานัดรับ', pickupAddrLbl: 'จุดรับสินค้า',
+    pickupOk: 'นัดหมายรถรับเรียบร้อย',
+    esgBasicTag: 'ESG พื้นฐาน', esgProTag: 'ESG เชิงลึก', esgPersonalTag: 'ESG ส่วนบุคคล',
+    esgBasicNote: 'รายงาน ESG พื้นฐานสำหรับเกษตรกร (A) และผู้รวบรวม (B) · บทบาท C ดูเชิงลึกได้',
+    esgProBadge: 'คะแนน E/S/G ครบถ้วนและตัวชี้วัดตรวจสอบสำหรับโรงงาน (C)',
+    esgPersonalSub: 'ผลกระทบสีเขียวส่วนตัวของคุณ',
+    esgPItems: 'สินค้ารีไซเคิลที่ใช้', esgPPlastic: 'ลดพลาสติกใช้ครั้งเดียว', esgPCo2: 'ลด CO₂e ส่วนตัว', esgPScore: 'คะแนนรักษ์โลก',
+    esgPNote: 'ทุกหลอดหรือกล่องกากอ้อยที่คุณเลือกช่วยลดขยะพลาสติกและสนับสนุนเกษตรกร',
+    statsRevSub: 'รายได้ จัดการล็อต และการกระทบยอด',
+    statsRevCard: 'รายได้โดยประมาณ', statsLotsTitle: 'จัดการล็อตและการกระทบยอด',
+    lotReconciled: 'กระทบยอดแล้ว', lotPending: 'รอกระทบยอด',
+    ecoNames: {
+      e1: 'หลอดกากอ้อย (กล่อง 100 ชิ้น)', e2: 'กล่องข้าวกากอ้อย 3 ช่อง (แพ็ค 50)',
+      e3: 'ถาดและแก้วชีวภาพกากอ้อย (แพ็ค 50)', e4: 'อ้อยอินทรีย์และปุ๋ยหมักกากอ้อย (5 กก.)',
+    },
+    ecoSubs: {
+      e1: 'ย่อยสลายได้ · ไม่เปื่อยยุ่ยในน้ำ', e2: 'ทนความร้อน 120°C · เข้าไมโครเวฟได้',
+      e3: 'เส้นใยกากอ้อยธรรมชาติ 100%', e4: 'ผลผลิตอินทรีย์ตรงจากฟาร์ม A',
+    },
     roles: { A: 'เกษตรกร', B: 'ผู้รวบรวม', C: 'โรงงานผลิต', D: 'ผู้บริโภค' },
     roleInfo: {
       A: { desc: 'จัดหาอ้อยและกากอ้อยหลังการเก็บเกี่ยว', provides: 'ส่งกากอ้อยเปียกให้ B และขายตรงให้ D', receives: 'รับใย/ปุ๋ยอินทรีย์คืนจาก B, C, D', conn: 'A ⇄ B · A ⇄ D · รับคืน C → A', count: '142 ฟาร์ม' },
@@ -809,6 +1003,28 @@ const ROLES = [
   { id: 'D', english: 'Consumers', color: '#2F6DA8', icon: 'bag', shortDesc: 'Mua sản phẩm xanh từ C, B, A và hoàn trả rác hữu cơ về A.', provides: 'Đơn đặt hàng & hoàn trả vỏ bã mía về A', receives: 'Sản phẩm từ C, B hoặc mua thẳng từ A', connections: 'Mua từ C, B, A · Hoàn trả D → A', demoCount: '1.280+ KH' },
 ];
 
+
+// Phân quyền tính năng theo đúng bảng A–B–C–D
+const ROLE_CAPS = {
+  A: { postRaw: true, liveMap: true, buyBulkRaw: true, postEco: 'agri', ecoRecommend: false, orderMode: 'both', chat: true, stats: true, esgLevel: 'basic' },
+  B: { postRaw: true, liveMap: true, buyBulkRaw: false, postEco: false, ecoRecommend: false, orderMode: 'both', chat: true, stats: true, esgLevel: 'basic' },
+  C: { postRaw: false, liveMap: true, buyBulkRaw: true, postEco: 'recycled', ecoRecommend: false, orderMode: 'both', chat: true, stats: true, esgLevel: 'pro' },
+  D: { postRaw: false, liveMap: false, buyBulkRaw: false, postEco: false, ecoRecommend: true, orderMode: 'buy', chat: true, stats: false, esgLevel: 'personal' },
+};
+
+const INITIAL_ECO_ITEMS = [
+  { id: 'e1', ownerRole: 'C', price: 42000, unit: 'hộp', seller: 'Bao bì Xanh BD (C)', location: 'Bình Dương', rating: 4.9, swatch: '#DDE7CE', icon: 'leaf' },
+  { id: 'e2', ownerRole: 'C', price: 98000, unit: 'lốc', seller: 'Bao bì Xanh BD (C)', location: 'Bình Dương', rating: 4.8, swatch: '#E7DFC5', icon: 'box' },
+  { id: 'e3', ownerRole: 'C', price: 78000, unit: 'lốc', seller: 'Xưởng Sinh học Đồng Nai (C)', location: 'Đồng Nai', rating: 4.7, swatch: '#E1D9C0', icon: 'bag' },
+  { id: 'e4', ownerRole: 'A', price: 55000, unit: 'túi', seller: 'HTX Mía Long An (A)', location: 'Long An', rating: 4.9, swatch: '#D7E4C4', icon: 'leaf' },
+];
+
+const DEMO_LOTS = [
+  { code: 'LOT-2601', cat: 'dry', tons: 50, value: '580M', status: 'reconciled' },
+  { code: 'LOT-2602', cat: 'wet', tons: 35, value: '210M', status: 'reconciled' },
+  { code: 'LOT-2603', cat: 'fermented', tons: 20, value: '340M', status: 'pending' },
+];
+
 const CATEGORIES = [
   { id: 'all', label: 'Tất cả' }, { id: 'wet', label: 'Bã mía ẩm' },
   { id: 'dry', label: 'Bã mía khô' }, { id: 'fermented', label: 'Bã mía lên men' },
@@ -980,7 +1196,7 @@ const ArrowLine = ({ x1, y1, x2, y2, color = C.ink, thickness = 2.6, dashed = fa
 };
 
 const T = ({ style, bold, h, children, ...p }) => (
-  <Text style={[{ color: C.ink, fontSize: 14, fontFamily: h ? F.heading : F.body, fontWeight: h || bold ? '700' : '400' }, style]} {...p}>{children}</Text>
+  <Text style={[{ color: C.ink, fontSize: 14, fontFamily: h ? F.heading : F.body, fontWeight: h || bold ? '700' : '400', includeFontPadding: false }, style]} {...p}>{children}</Text>
 );
 
 const Card = ({ children, style, onPress }) =>
@@ -1023,6 +1239,8 @@ const MaterialThumb = ({ swatch, icon, w = 72, h = 72, label }) => (
 
 // ---------- APP CHÍNH ----------
 export default function App() {
+  const { width: winW } = useWindowDimensions();
+  const isDesktop = Platform.OS === 'web' && winW >= 820;
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('sv-gf')) {
       const link = document.createElement('link');
@@ -1061,6 +1279,17 @@ export default function App() {
   const [cat, setCat] = useState('all');
   const [query, setQuery] = useState('');
   const [sellOpen, setSellOpen] = useState(false);
+  const [ecoItems, setEcoItems] = useState(INITIAL_ECO_ITEMS);
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [marketTab, setMarketTab] = useState('raw');
+  const [postType, setPostType] = useState('raw');
+  const [ecoName, setEcoName] = useState('');
+  const [ecoPrice, setEcoPrice] = useState('45000');
+  const [ecoUnit, setEcoUnit] = useState('hộp');
+  const [pickupOpen, setPickupOpen] = useState(false);
+  const [pickupDate, setPickupDate] = useState('Ngày mai · 08:30');
+  const [pickupAddr, setPickupAddr] = useState('Bến Lức, Long An');
   const [newCat, setNewCat] = useState('dry');
   const [newTons, setNewTons] = useState('25');
   const [newLoc, setNewLoc] = useState('Long An');
@@ -1102,6 +1331,51 @@ export default function App() {
   const openItem = (id) => { setSel(id); go('detail', 'home'); };
   const selectedItem = items.find((x) => x.id === sel) || items[0];
   const activeOrder = orders.find((o) => o.step < 4) || orders[0];
+  const caps = ROLE_CAPS[role] || ROLE_CAPS.B;
+
+  const addToCart = (eco) => {
+    setCart((prev) => {
+      const idx = prev.findIndex((x) => x.id === eco.id);
+      if (idx >= 0) return prev.map((x, i) => (i === idx ? { ...x, qty: x.qty + 1 } : x));
+      return [...prev, { ...eco, qty: 1 }];
+    });
+    showToast(tr.cartAdded);
+  };
+
+  const checkoutCart = () => {
+    if (!cart.length) return;
+    const first = cart[0];
+    const totalCount = cart.reduce((s, x) => s + x.qty, 0);
+    const o = {
+      id: `#SV${10235 + orders.length}`, cat: 'dry', customProduct: `${first.customName || tr.ecoNames[first.id]} (×${totalCount})`,
+      qtyKg: totalCount, customQty: `${totalCount}`, partner: first.seller,
+      route: `${first.location} → (${role})`, statusKey: 'processing', step: 1, etaKey: 'etaWait', side: 'buy',
+    };
+    setOrders((p) => [o, ...p]);
+    setCart([]); setCartOpen(false); go('orders', 'orders');
+    showToast(`${tr.orderCreated} ${o.id}`);
+  };
+
+  const publishEco = () => {
+    const nm = ecoName.trim() || (role === 'A' ? tr.ecoNames.e4 : tr.ecoNames.e1);
+    const pr = Math.max(1000, parseInt(ecoPrice, 10) || 45000);
+    setEcoItems((p) => [{
+      id: `ec-${Date.now()}`, ownerRole: role, customName: nm, customSub: tr.demoPostSub,
+      price: pr, unit: ecoUnit.trim() || 'hộp', seller: `${user?.name || tr.yourListing} (${role})`,
+      location: newLoc, rating: 5.0, swatch: '#DDE7CE', icon: role === 'A' ? 'leaf' : 'bag',
+    }, ...p]);
+    setEcoName(''); setSellOpen(false); showToast(tr.ecoPostOk);
+  };
+
+  const submitPickup = () => {
+    const o = {
+      id: `#SV${10235 + orders.length}`, cat: 'wet', qtyTons: 15,
+      partner: tr.roles[role], route: `${pickupAddr} (${pickupDate})`,
+      statusKey: 'processing', step: 1, etaKey: 'etaWait', side: 'sell',
+    };
+    setOrders((p) => [o, ...p]); setPickupOpen(false);
+    showToast(tr.pickupOk);
+  };
 
   const handleLogin = () => {
     setAuthErr('');
@@ -1137,7 +1411,7 @@ export default function App() {
 
   const placeOrder = () => {
     const o = { id: `#SV${10235 + orders.length}`, cat: selectedItem.cat, qtyKg: qty, partner: selectedItem.seller, route: `${selectedItem.location} → (${role})`, statusKey: 'processing', step: 1, etaKey: 'etaWait' };
-    setOrders((p) => [o, ...p]); go('orders', 'orders'); showToast(`${tr.orderCreated} ${o.id} (Demo)`);
+    setOrders((p) => [o, ...p]); go('orders', 'orders'); showToast(`${tr.orderCreated} ${o.id}`);
   };
 
   const advanceOrder = (id) => {
@@ -1188,15 +1462,30 @@ export default function App() {
 
   // ---------- MÀN ĐĂNG NHẬP / ĐĂNG KÝ ----------
   const renderAuth = () => (
-    <View>
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4 }}>
+    <View style={isDesktop ? { maxWidth: 860, width: '100%', alignSelf: 'center', paddingTop: 28 } : null}>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginBottom: isDesktop ? 16 : 4 }}>
         <LangPill />
       </View>
-      <View style={{ alignItems: 'center', paddingTop: 6, paddingBottom: 18 }}>
-        <LogoMark size={80} />
-        <T h style={{ fontSize: 24, color: C.forest, marginTop: 12, letterSpacing: -0.3 }}>Strawvolution</T>
-        <T style={{ fontSize: 12.5, color: C.mute, marginTop: 2 }}>From Waste to Worth</T>
-      </View>
+      <View style={isDesktop ? { flexDirection: 'row', gap: 28, alignItems: 'stretch' } : null}>
+        <View style={isDesktop ? { flex: 1, backgroundColor: C.bagasse, borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 28, justifyContent: 'center', alignItems: 'center' } : { alignItems: 'center', paddingTop: 6, paddingBottom: 18 }}>
+          <LogoMark size={isDesktop ? 96 : 80} />
+          <T h style={{ fontSize: isDesktop ? 28 : 24, color: C.forest, marginTop: 14, letterSpacing: -0.3 }}>Strawvolution</T>
+          <T style={{ fontSize: isDesktop ? 14 : 12.5, color: C.mute, marginTop: 3 }}>From Waste to Worth</T>
+          {isDesktop ? (
+            <View style={{ width: '100%', marginTop: 22, gap: 8 }}>
+              {ROLES.map((r) => (
+                <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: C.line }}>
+                  <View style={[st.sketchWell, { width: 34, height: 34, borderRadius: 8 }]}><SketchIcon name={r.icon} size={18} color={C.forest} /></View>
+                  <View style={{ flex: 1, marginLeft: 10 }}>
+                    <T bold style={{ fontSize: 12.5 }}>{r.id}. {tr.roles[r.id]}</T>
+                    <T numberOfLines={1} style={{ fontSize: 11, color: C.mute }}>{tr.roleInfo[r.id].desc}</T>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
+        <View style={isDesktop ? { flex: 1, justifyContent: 'center' } : null}>
 
       <View style={st.segWrap}>
         <Pressable onPress={() => { setAuthMode('login'); setAuthErr(''); }} style={[st.segItem, authMode === 'login' && { backgroundColor: C.forest }]}>
@@ -1240,13 +1529,14 @@ export default function App() {
       </Card>
 
       <Btn title={tr.quickDemo} alt onPress={handleQuickDemo} style={{ marginTop: 4 }} />
-      <DemoFootnote text={tr.authFoot} />
+        </View>
+      </View>
     </View>
   );
 
   // ---------- 10 MÀN HÌNH CHÍNH ----------
   const renderRole = () => (
-    <View>
+    <View style={isDesktop ? { maxWidth: 780, width: '100%', alignSelf: 'center', paddingTop: 18 } : null}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         {user ? <Pressable onPress={handleLogout} style={st.roleSwitch}><T bold style={{ fontSize: 12, color: '#8C2F27' }}>{tr.logout}</T></Pressable> : <View />}
         <LangPill />
@@ -1282,7 +1572,6 @@ export default function App() {
       </View>
       <Btn title={`${tr.continueRole} ${role} (${tr.roles[role]})`} onPress={() => go('home', 'home')} style={{ marginTop: 14 }} />
       <Btn title={tr.viewLoop} alt onPress={() => go('loop', 'home')} style={{ marginTop: 8 }} />
-      <DemoFootnote text={tr.demoFoot} />
     </View>
   );
 
@@ -1367,50 +1656,60 @@ export default function App() {
 
         <Card>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-            <T h style={{ fontSize: 15 }}>{r.id} · {tr.roles[r.id]}</T><Tag label={`${tr.roleInfo[r.id].count} (${tr.sampleLbl})`} />
+            <T h style={{ fontSize: 15 }}>{r.id} · {tr.roles[r.id]}</T><Tag label={tr.roleInfo[r.id].count} />
           </View>
           <T style={{ fontSize: 12.5, color: C.mute }}>{tr.roleInfo[r.id].desc}</T>
           <T style={{ fontSize: 12.5, marginTop: 6 }}><T bold style={{ fontSize: 12.5 }}>{tr.outputLbl}</T>{tr.roleInfo[r.id].provides}</T>
           <T style={{ fontSize: 12.5, marginTop: 4 }}><T bold style={{ fontSize: 12.5 }}>{tr.inputLbl}</T>{tr.roleInfo[r.id].receives}</T>
         </Card>
-        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
 
   const renderHome = () => {
-    const shortcuts = [
-      ['cart', tr.scBuy, () => go('market', 'home')],
-      ['plus', tr.scSell, () => { setSellOpen(true); go('market', 'home'); }],
-      ['loop', tr.scLoop, () => go('loop', 'home')],
-      ['map', tr.scMap, () => go('map', 'map')],
-      ['box', tr.scOrders, () => go('orders', 'orders')],
-      ['chat', tr.scChat, () => go('chat', 'chat')],
-      ['leaf', tr.scEsg, () => go('esg', 'home')],
-      ['chart', tr.scStats, () => go('stats', 'stats')],
-    ];
+    const openPostModal = (type) => {
+      setPostType(type);
+      setMarketTab(type === 'eco' ? 'eco' : 'raw');
+      setSellOpen(true);
+      go('market', role === 'D' ? 'market' : 'home');
+    };
+    const shortcuts = [];
+    if (caps.buyBulkRaw) shortcuts.push(['cart', tr.scBulkSource, () => { setMarketTab('raw'); go('market', 'home'); }]);
+    if (caps.postRaw) shortcuts.push(['plus', tr.scReportStock, () => openPostModal('raw')]);
+    if (caps.postEco) shortcuts.push(['bag', caps.postEco === 'agri' ? tr.scPostAgri : tr.scPostEco, () => openPostModal('eco')]);
+    if (caps.ecoRecommend) shortcuts.push(['bag', tr.scEcoRec, () => { setMarketTab('eco'); go('market', 'market'); }]);
+    if (caps.liveMap) shortcuts.push(['map', tr.scPickupMap, () => go('map', 'map')]);
+    shortcuts.push(['box', caps.orderMode === 'buy' ? tr.tabMyBuys : tr.scOrders, () => go('orders', 'orders')]);
+    shortcuts.push(['chat', tr.scChat, () => go('chat', 'chat')]);
+    shortcuts.push(['leaf', caps.esgLevel === 'personal' ? tr.tabMyEsg : tr.scEsg, () => go('esg', role === 'D' ? 'esg' : 'home')]);
+    if (caps.stats) shortcuts.push(['chart', tr.scStats, () => go('stats', 'stats')]);
+    shortcuts.push(['loop', tr.scLoop, () => go('loop', 'home')]);
     return (
       <View>
-        <View style={st.brandRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-            <LogoMark size={42} />
-            <View style={{ marginLeft: 9, flex: 1 }}>
-              <T h numberOfLines={1} style={{ fontSize: 17, color: C.forest }}>Strawvolution</T>
-              <T numberOfLines={1} style={{ fontSize: 11, color: C.mute }}>{user?.name ? `${user.name} · ` : ''}{role} ({tr.roles[role]})</T>
+        {!isDesktop ? (
+          <>
+            <View style={st.brandRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                <LogoMark size={42} />
+                <View style={{ marginLeft: 9, flex: 1 }}>
+                  <T h numberOfLines={1} style={{ fontSize: 17, color: C.forest }}>Strawvolution</T>
+                  <T numberOfLines={1} style={{ fontSize: 11, color: C.mute }}>{user?.name ? `${user.name} · ` : ''}{role} ({tr.roles[role]})</T>
+                </View>
+              </View>
+              <LangPill />
+              <Pressable onPress={() => go('role')} style={[st.roleSwitch, { marginLeft: 6 }]}><T bold style={{ fontSize: 11.5 }}>{tr.switchRole} {role}</T></Pressable>
             </View>
-          </View>
-          <LangPill />
-          <Pressable onPress={() => go('role')} style={[st.roleSwitch, { marginLeft: 6 }]}><T bold style={{ fontSize: 11.5 }}>{tr.switchRole} {role}</T></Pressable>
-        </View>
 
-        <Pressable onPress={() => go('market', 'home')} style={st.searchBar}>
-          <SketchIcon name="search" size={18} color={C.mute} />
-          <T numberOfLines={1} style={{ color: C.mute, marginLeft: 9, flex: 1, fontSize: 13.5 }}>{tr.searchPh}</T>
-        </Pressable>
+            <Pressable onPress={() => go('market', 'home')} style={st.searchBar}>
+              <SketchIcon name="search" size={18} color={C.mute} />
+              <T numberOfLines={1} style={{ color: C.mute, marginLeft: 9, flex: 1, fontSize: 13.5 }}>{tr.searchPh}</T>
+            </Pressable>
+          </>
+        ) : null}
 
         <View style={st.grid}>
           {shortcuts.map(([ic, l, fn]) => (
-            <Pressable key={l} onPress={fn} style={st.shortcut}>
+            <Pressable key={l} onPress={fn} style={[st.shortcut, isDesktop && { width: '16.6%', marginBottom: 14 }]}>
               <View style={st.shortcutBox}><SketchIcon name={ic} size={23} /></View>
               <T numberOfLines={1} style={{ fontSize: 11.5, marginTop: 6 }}>{l}</T>
             </Pressable>
@@ -1418,7 +1717,7 @@ export default function App() {
         </View>
 
         {activeOrder ? (
-          <Card onPress={() => go('map', 'map')} style={{ paddingVertical: 12 }}>
+          <Card onPress={() => go(caps.liveMap ? 'map' : 'orders', caps.liveMap ? 'map' : 'orders')} style={{ paddingVertical: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={st.sketchWell}><SketchIcon name="truck" size={22} color={C.forest} /></View>
               <View style={{ flex: 1, marginLeft: 10 }}>
@@ -1432,28 +1731,52 @@ export default function App() {
             <View style={st.progressTrack}><View style={[st.progressFill, { width: `${(activeOrder.step / 4) * 100}%` }]} /></View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <T style={{ fontSize: 11.5, color: C.mute }}>{tr[activeOrder.etaKey]}</T>
-              <T bold style={{ fontSize: 11.5, color: C.forest }}>{tr.viewMapTruck}</T>
+              <T bold style={{ fontSize: 11.5, color: C.forest }}>{caps.liveMap ? tr.viewMapTruck : tr.seeMore}</T>
             </View>
           </Card>
         ) : null}
 
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6, marginBottom: 4 }}>
-          <T h style={{ fontSize: 15.5 }}>{tr.newNearYou}</T>
-          <Pressable onPress={() => go('market', 'home')}><T bold style={{ fontSize: 12.5, color: C.forest }}>{tr.seeMore}</T></Pressable>
-        </View>
-        <T style={{ fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{tr.refPriceNote}</T>
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-          {items.map((it) => (
-            <Card key={it.id} onPress={() => openItem(it.id)} style={{ width: 196, marginRight: 10, padding: 11 }}>
-              <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={82} label={`${tr.readyStock} ${it.stockTons} ${tr.tonUnit}`} />
-              <T h style={{ fontSize: 14.5, marginTop: 9 }}>{tr.cats[it.cat]}</T>
-              <T bold style={{ color: C.forest, fontSize: 13.5, marginTop: 2 }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
-              <T numberOfLines={1} style={{ fontSize: 11.5, color: C.mute, marginTop: 3 }}>{it.seller}</T>
-              <T style={{ fontSize: 11, color: C.mute, marginTop: 1 }}>{it.location} · ★ {it.rating}</T>
-            </Card>
-          ))}
-        </ScrollView>
+        {caps.ecoRecommend ? (
+          <>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6, marginBottom: 4 }}>
+              <T h style={{ fontSize: 15.5 }}>{tr.ecoRecTitle}</T>
+              <Pressable onPress={() => { setMarketTab('eco'); go('market', 'market'); }}><T bold style={{ fontSize: 12.5, color: C.forest }}>{tr.seeMore}</T></Pressable>
+            </View>
+            <T style={{ fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{tr.ecoRecSub}</T>
+            <View style={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 12 } : null}>
+            <ScrollView horizontal={!isDesktop} showsHorizontalScrollIndicator={false} style={!isDesktop ? { marginBottom: 12 } : { width: '100%' }} contentContainerStyle={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } : null}>
+              {ecoItems.map((ec) => (
+                <Card key={ec.id} style={isDesktop ? { width: '31.8%', padding: 12, marginBottom: 0 } : { width: 204, marginRight: 10, padding: 11 }}>
+                  <MaterialThumb swatch={ec.swatch} icon={ec.icon} w="100%" h={82} label={`★ ${ec.rating}`} />
+                  <T h numberOfLines={1} style={{ fontSize: 13.5, marginTop: 9 }}>{ec.customName || tr.ecoNames[ec.id]}</T>
+                  <T bold style={{ color: C.forest, fontSize: 13.5, marginTop: 2 }}>{fmt(ec.price)} {tr.curShort}/{ec.unit}</T>
+                  <T numberOfLines={1} style={{ fontSize: 11, color: C.mute, marginTop: 3 }}>{ec.seller}</T>
+                  <Btn title={tr.addToCart} onPress={() => addToCart(ec)} style={{ marginTop: 8, minHeight: 34, paddingVertical: 5 }} />
+                </Card>
+              ))}
+            </ScrollView></View>
+          </>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6, marginBottom: 4 }}>
+              <T h style={{ fontSize: 15.5 }}>{tr.newNearYou}</T>
+              <Pressable onPress={() => { setMarketTab('raw'); go('market', 'home'); }}><T bold style={{ fontSize: 12.5, color: C.forest }}>{tr.seeMore}</T></Pressable>
+            </View>
+            <T style={{ fontSize: 11.5, color: C.mute, marginBottom: 10 }}>{tr.refPriceNote}</T>
+            <View style={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 12 } : null}>
+            <ScrollView horizontal={!isDesktop} showsHorizontalScrollIndicator={false} style={!isDesktop ? { marginBottom: 12 } : { width: '100%' }} contentContainerStyle={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } : null}>
+              {items.map((it) => (
+                <Card key={it.id} onPress={() => openItem(it.id)} style={isDesktop ? { width: '31.8%', padding: 12, marginBottom: 0 } : { width: 196, marginRight: 10, padding: 11 }}>
+                  <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={82} />
+                  <T h style={{ fontSize: 14.5, marginTop: 9 }}>{tr.cats[it.cat]}</T>
+                  <T bold style={{ color: C.forest, fontSize: 13.5, marginTop: 2 }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
+                  <T numberOfLines={1} style={{ fontSize: 11.5, color: C.mute, marginTop: 3 }}>{it.seller}</T>
+                  <T style={{ fontSize: 11, color: C.mute, marginTop: 1 }}>{it.location} · ★ {it.rating}</T>
+                </Card>
+              ))}
+            </ScrollView></View>
+          </>
+        )}
 
         <Card onPress={() => go('loop', 'home')} style={{ backgroundColor: C.bagasse, flexDirection: 'row', alignItems: 'center' }}>
           <View style={[st.sketchWell, { backgroundColor: C.surface }]}><SketchIcon name="loop" size={22} color={C.forest} /></View>
@@ -1463,66 +1786,188 @@ export default function App() {
           </View>
           <T bold style={{ fontSize: 18, color: C.mute }}>›</T>
         </Card>
-        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
 
   const renderMarket = () => {
+    const showBothTabs = (caps.buyBulkRaw || caps.postRaw) && !!caps.postEco;
+    const activeMTab = caps.ecoRecommend ? 'eco' : (!showBothTabs ? (caps.postEco && !caps.buyBulkRaw && !caps.postRaw ? 'eco' : 'raw') : marketTab);
+    const canPost = caps.postRaw || !!caps.postEco;
     const filtered = items.filter((it) => {
       const q = query.trim().toLowerCase();
       return (cat === 'all' || it.cat === cat) && (!q || (tr.cats[it.cat] || '').toLowerCase().includes(q) || it.seller.toLowerCase().includes(q) || it.location.toLowerCase().includes(q));
     });
+    const filteredEco = ecoItems.filter((ec) => {
+      const q = query.trim().toLowerCase();
+      const nm = (ec.customName || tr.ecoNames[ec.id] || '').toLowerCase();
+      return !q || nm.includes(q) || ec.seller.toLowerCase().includes(q) || ec.location.toLowerCase().includes(q);
+    });
+    const cartCount = cart.reduce((s, x) => s + x.qty, 0);
+    const cartTotal = cart.reduce((s, x) => s + x.price * x.qty, 0);
+
     return (
       <View>
-        <Header title={tr.marketTitle} sub={tr.marketSub} onBack={() => go('home', 'home')}
-          right={<Pressable onPress={() => setSellOpen(true)} style={[st.iconBtn, { backgroundColor: C.forest, borderColor: C.forest }]}><T bold style={{ fontSize: 20, color: '#fff', lineHeight: 22 }}>+</T></Pressable>} />
+        <Header
+          title={activeMTab === 'eco' ? tr.ecoShopTitle : tr.marketTitle}
+          sub={activeMTab === 'eco' ? tr.ecoRecSub : tr.marketSub}
+          onBack={role === 'D' ? null : () => go('home', 'home')}
+          right={
+            caps.ecoRecommend ? (
+              <Pressable onPress={() => setCartOpen(true)} style={[st.iconBtn, { backgroundColor: C.forest, borderColor: C.forest, width: 'auto', paddingHorizontal: 10, flexDirection: 'row', gap: 5 }]}>
+                <SketchIcon name="cart" size={16} color="#fff" />
+                <T bold style={{ fontSize: 12, color: '#fff' }}>{cartCount}</T>
+              </Pressable>
+            ) : canPost ? (
+              <Pressable onPress={() => { setPostType(activeMTab === 'eco' ? 'eco' : (caps.postRaw ? 'raw' : 'eco')); setSellOpen(true); }} style={[st.iconBtn, { backgroundColor: C.forest, borderColor: C.forest }]}>
+                <T bold style={{ fontSize: 20, color: '#fff', lineHeight: 22 }}>+</T>
+              </Pressable>
+            ) : null
+          }
+        />
+
+        {showBothTabs ? (
+          <View style={st.segWrap}>
+            <Pressable onPress={() => setMarketTab('raw')} style={[st.segItem, activeMTab === 'raw' && { backgroundColor: C.forest }]}>
+              <T bold style={{ fontSize: 12, color: activeMTab === 'raw' ? '#fff' : C.ink }}>{tr.rawMarketTab}</T>
+            </Pressable>
+            <Pressable onPress={() => setMarketTab('eco')} style={[st.segItem, activeMTab === 'eco' && { backgroundColor: C.forest }]}>
+              <T bold style={{ fontSize: 12, color: activeMTab === 'eco' ? '#fff' : C.ink }}>{tr.ecoMarketTab}</T>
+            </Pressable>
+          </View>
+        ) : null}
+
         <View style={st.searchInputBox}>
           <SketchIcon name="search" size={17} color={C.mute} />
           <TextInput value={query} onChangeText={setQuery} placeholder={tr.searchPh} placeholderTextColor={C.mute} style={st.searchInput} />
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-          {CATEGORIES.map((c) => (
-            <Pressable key={c.id} onPress={() => setCat(c.id)} style={[st.chip, cat === c.id && st.chipActive]}>
-              <T bold style={{ fontSize: 12.5, color: cat === c.id ? '#fff' : C.ink }}>{tr.cats[c.id]}</T>
-            </Pressable>
-          ))}
-        </ScrollView>
-        {filtered.map((it) => (
-          <Card key={it.id}>
-            <Pressable onPress={() => openItem(it.id)} style={{ flexDirection: 'row' }}>
-              <MaterialThumb swatch={it.swatch} icon={it.icon} />
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>{tr.cats[it.cat]}</T><Tag label={`${it.stockTons} ${tr.tonUnit}`} tone="green" /></View>
-                <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{it.customPost ? tr.demoPostSub : tr.itemSubs[it.cat]} · {it.location}</T>
-                <T bold style={{ color: C.forest, fontSize: 14.5, marginTop: 5 }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
+
+        {activeMTab === 'raw' ? (
+          <>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+              {CATEGORIES.map((c) => (
+                <Pressable key={c.id} onPress={() => setCat(c.id)} style={[st.chip, cat === c.id && st.chipActive]}>
+                  <T bold style={{ fontSize: 12.5, color: cat === c.id ? '#fff' : C.ink }}>{tr.cats[c.id]}</T>
+                </Pressable>
+              ))}
+            </ScrollView>
+            {filtered.map((it) => (
+              <Card key={it.id}>
+                <Pressable onPress={() => openItem(it.id)} style={{ flexDirection: 'row' }}>
+                  <MaterialThumb swatch={it.swatch} icon={it.icon} />
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>{tr.cats[it.cat]}</T><Tag label={`${it.stockTons} ${tr.tonUnit}`} tone="green" /></View>
+                    <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{it.customPost ? tr.demoPostSub : tr.itemSubs[it.cat]} · {it.location}</T>
+                    <T bold style={{ color: C.forest, fontSize: 14.5, marginTop: 5 }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
+                  </View>
+                </Pressable>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: C.line }}>
+                  <T style={{ flex: 1, fontSize: 12, color: C.mute }}>{it.seller} · ★ {it.rating}</T>
+                  <Btn alt title={tr.viewLot} onPress={() => openItem(it.id)} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12, marginRight: 6 }} />
+                  <Btn title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12 }} />
+                </View>
+              </Card>
+            ))}
+          </>
+        ) : (
+          <>
+            {filteredEco.map((ec) => (
+              <Card key={ec.id}>
+                <View style={{ flexDirection: 'row' }}>
+                  <MaterialThumb swatch={ec.swatch} icon={ec.icon} />
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <T h style={{ fontSize: 14.5, flex: 1, marginRight: 6 }}>{ec.customName || tr.ecoNames[ec.id]}</T>
+                      <Tag label={ec.ownerRole} tone="green" />
+                    </View>
+                    <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{ec.customSub || tr.ecoSubs[ec.id]}</T>
+                    <T bold style={{ color: C.forest, fontSize: 14.5, marginTop: 5 }}>{fmt(ec.price)} {tr.curShort}/{ec.unit}</T>
+                  </View>
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: C.line }}>
+                  <T style={{ flex: 1, fontSize: 12, color: C.mute }}>{ec.seller} · ★ {ec.rating}</T>
+                  <Btn alt title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12, marginRight: 6 }} />
+                  {caps.ecoRecommend ? <Btn title={tr.addToCart} onPress={() => addToCart(ec)} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12 }} /> : null}
+                </View>
+              </Card>
+            ))}
+          </>
+        )}
+
+
+        {/* Modal giỏ hàng & thanh toán (D) */}
+        <Modal visible={cartOpen} transparent animationType="slide" onRequestClose={() => setCartOpen(false)}>
+          <View style={[st.modalBg, isDesktop && { justifyContent: 'center', alignItems: 'center' }]}>
+            <View style={[st.modalCard, isDesktop && { width: '92%', maxWidth: 460, borderRadius: 16, paddingBottom: 20 }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
+                <T h style={{ fontSize: 17 }}>{tr.cartTitle} ({cartCount})</T>
+                <Pressable onPress={() => setCartOpen(false)}><T bold style={{ fontSize: 19 }}>✕</T></Pressable>
               </View>
-            </Pressable>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, paddingTop: 9, borderTopWidth: 1, borderTopColor: C.line }}>
-              <T style={{ flex: 1, fontSize: 12, color: C.mute }}>{it.seller} · ★ {it.rating}</T>
-              <Btn alt title={tr.viewLot} onPress={() => openItem(it.id)} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12, marginRight: 6 }} />
-              <Btn title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 36, paddingVertical: 6, paddingHorizontal: 12 }} />
+              {cart.length === 0 ? (
+                <T style={{ fontSize: 13, color: C.mute, paddingVertical: 14 }}>{tr.cartEmpty}</T>
+              ) : (
+                <>
+                  {cart.map((c) => (
+                    <View key={c.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: C.line }}>
+                      <T style={{ fontSize: 13, flex: 1 }}>{c.customName || tr.ecoNames[c.id]} ×{c.qty}</T>
+                      <T bold style={{ fontSize: 13, color: C.forest }}>{fmt(c.price * c.qty)} {tr.curShort}</T>
+                    </View>
+                  ))}
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, marginBottom: 12 }}>
+                    <T bold style={{ fontSize: 14 }}>{tr.estLbl}</T>
+                    <T h style={{ fontSize: 15, color: C.forest }}>{fmt(cartTotal)} {tr.curShort}</T>
+                  </View>
+                  <Btn title={tr.checkoutBtn} onPress={checkoutCart} />
+                </>
+              )}
             </View>
-          </Card>
-        ))}
-        <DemoFootnote text={tr.demoFoot} />
+          </View>
+        </Modal>
+
+        {/* Modal đăng bán bã mía thô (A, B) hoặc SP tái chế/nông sản (C, A) */}
         <Modal visible={sellOpen} transparent animationType="slide" onRequestClose={() => setSellOpen(false)}>
-          <View style={st.modalBg}>
-            <View style={st.modalCard}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}><T h style={{ fontSize: 17 }}>{tr.scSell}</T><Pressable onPress={() => setSellOpen(false)}><T bold style={{ fontSize: 19 }}>✕</T></Pressable></View>
-              <T style={{ fontSize: 12, color: C.mute, marginBottom: 10 }}>{tr.sellNote}</T>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-                {['wet', 'dry', 'fermented'].map((ck) => (
-                  <Pressable key={ck} onPress={() => setNewCat(ck)} style={[st.chip, { marginRight: 0 }, newCat === ck && st.chipActive]}>
-                    <T bold style={{ fontSize: 12, color: newCat === ck ? '#fff' : C.ink }}>{tr.cats[ck]}</T>
-                  </Pressable>
-                ))}
+          <View style={[st.modalBg, isDesktop && { justifyContent: 'center', alignItems: 'center' }]}>
+            <View style={[st.modalCard, isDesktop && { width: '92%', maxWidth: 460, borderRadius: 16, paddingBottom: 20 }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
+                <T h style={{ fontSize: 17 }}>{postType === 'eco' ? tr.postEcoBtn : tr.scReportStock}</T>
+                <Pressable onPress={() => setSellOpen(false)}><T bold style={{ fontSize: 19 }}>✕</T></Pressable>
               </View>
-              <T bold style={{ fontSize: 12, marginBottom: 4 }}>{tr.volTonsLbl}</T>
-              <TextInput value={newTons} onChangeText={setNewTons} keyboardType="numeric" style={st.modalInput} />
-              <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>{tr.locLbl}</T>
-              <TextInput value={newLoc} onChangeText={setNewLoc} style={st.modalInput} />
-              <Btn title={tr.scSell} onPress={publishListing} style={{ marginTop: 14 }} />
+              {caps.postRaw && caps.postEco ? (
+                <View style={st.segWrap}>
+                  <Pressable onPress={() => setPostType('raw')} style={[st.segItem, postType === 'raw' && { backgroundColor: C.forest }]}>
+                    <T bold style={{ fontSize: 11.5, color: postType === 'raw' ? '#fff' : C.ink }}>{tr.postTypeRaw}</T>
+                  </Pressable>
+                  <Pressable onPress={() => setPostType('eco')} style={[st.segItem, postType === 'eco' && { backgroundColor: C.forest }]}>
+                    <T bold style={{ fontSize: 11.5, color: postType === 'eco' ? '#fff' : C.ink }}>{tr.postTypeEco}</T>
+                  </Pressable>
+                </View>
+              ) : null}
+              {postType === 'raw' ? (
+                <>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+                    {['wet', 'dry', 'fermented'].map((ck) => (
+                      <Pressable key={ck} onPress={() => setNewCat(ck)} style={[st.chip, { marginRight: 0 }, newCat === ck && st.chipActive]}>
+                        <T bold style={{ fontSize: 12, color: newCat === ck ? '#fff' : C.ink }}>{tr.cats[ck]}</T>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <T bold style={{ fontSize: 12, marginBottom: 4 }}>{tr.volTonsLbl}</T>
+                  <TextInput value={newTons} onChangeText={setNewTons} keyboardType="numeric" style={st.modalInput} />
+                  <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>{tr.locLbl}</T>
+                  <TextInput value={newLoc} onChangeText={setNewLoc} style={st.modalInput} />
+                  <Btn title={tr.scSell} onPress={publishListing} style={{ marginTop: 14 }} />
+                </>
+              ) : (
+                <>
+                  <T bold style={{ fontSize: 12, marginBottom: 4 }}>{tr.ecoNameLbl}</T>
+                  <TextInput value={ecoName} onChangeText={setEcoName} placeholder={role === 'A' ? tr.ecoNames.e4 : tr.ecoNames.e1} placeholderTextColor={C.mute} style={st.modalInput} />
+                  <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>{tr.ecoPriceLbl}</T>
+                  <TextInput value={ecoPrice} onChangeText={setEcoPrice} keyboardType="numeric" style={st.modalInput} />
+                  <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>{tr.ecoUnitLbl}</T>
+                  <TextInput value={ecoUnit} onChangeText={setEcoUnit} style={st.modalInput} />
+                  <Btn title={tr.postEcoBtn} onPress={publishEco} style={{ marginTop: 14 }} />
+                </>
+              )}
             </View>
           </View>
         </Modal>
@@ -1565,7 +2010,6 @@ export default function App() {
             ))}
           </View>
         </Card>
-        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
@@ -1576,7 +2020,7 @@ export default function App() {
     const list = orders.filter((o) => orderFilter === 'all' || o.statusKey === orderFilter);
     return (
       <View>
-        <Header title={tr.ordersTitle} sub={`${orders.length} ${tr.ordersCount}`} />
+        <Header title={caps.orderMode === 'buy' ? tr.tabMyBuys : tr.ordersTitle} sub={`${orders.length} ${tr.ordersCount} · ${caps.orderMode === 'buy' ? tr.buyOnlyBadge : tr.buySellBadge}`} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
           {filters.map((f) => (
             <Pressable key={f} onPress={() => setOrderFilter(f)} style={[st.chip, orderFilter === f && st.chipActive]}>
@@ -1587,7 +2031,7 @@ export default function App() {
         {list.map((o) => (
           <Card key={o.id}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>{tr.orderPrefix} {o.id}</T><Tag label={tr.orderFilters[o.statusKey]} tone={o.step === 4 ? 'green' : o.step === 3 ? 'gold' : 'blue'} /></View>
-            <T style={{ fontSize: 13, marginTop: 4 }}>{tr.cats[o.cat]} · <T bold>{o.qtyTons ? `${o.qtyTons} ${tr.tonUnit}` : fmtQty(o.qtyKg, tr.tonUnit)}</T></T>
+            <T style={{ fontSize: 13, marginTop: 4 }}>{o.customProduct || tr.cats[o.cat]} · <T bold>{o.customQty || (o.qtyTons ? `${o.qtyTons} ${tr.tonUnit}` : fmtQty(o.qtyKg, tr.tonUnit))}</T></T>
             <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{o.route} · {tr[o.etaKey]}</T>
             <View style={{ flexDirection: 'row', marginTop: 14 }}>
               {steps.map((s, k) => (
@@ -1601,12 +2045,11 @@ export default function App() {
             </View>
             <View style={{ flexDirection: 'row', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line, gap: 8 }}>
               {o.step < 4 ? <Btn alt title={tr.advanceStep} onPress={() => advanceOrder(o.id)} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />
-                : <Btn alt title={tr.tabMap} onPress={() => go('map', 'map')} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} />}
+                : caps.liveMap ? <Btn alt title={tr.tabMap} onPress={() => go('map', 'map')} style={{ flex: 1, minHeight: 38, paddingVertical: 7 }} /> : null}
               <Btn title={tr.chatNow} onPress={() => go('chat', 'chat')} style={{ minHeight: 38, paddingVertical: 7, paddingHorizontal: 14 }} />
             </View>
           </Card>
         ))}
-        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
@@ -1646,13 +2089,12 @@ export default function App() {
           <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={sendMsg} placeholder={tr.msgPh} placeholderTextColor={C.mute} style={st.chatInput} />
           <Pressable onPress={sendMsg} style={st.sendBtn}><SketchIcon name="send" size={18} color="#fff" /></Pressable>
         </View>
-        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
 
   const renderMap = () => {
-    const MAP_H = 345; const MAP_W = mapWidth;
+    const MAP_H = isDesktop ? 440 : 345; const MAP_W = mapWidth;
     const myOrgId = role === 'A' ? 'A2' : role === 'B' ? 'B1' : role === 'C' ? 'C1' : 'D1';
     const facMap = {};
     FACILITIES.forEach((f) => {
@@ -1722,6 +2164,7 @@ export default function App() {
           title={tr.mapTitle}
           sub={mapMode === 'my' ? `${myOrg.name} · ${visibleTrucks.length} ${tr.mapMySub}` : `${visibleFacs.length - 1} ${tr.mapFindSub}`}
           onBack={() => go('home', 'home')}
+          right={<Pressable onPress={() => setPickupOpen(true)} style={[st.roleSwitch, { backgroundColor: C.forest, borderColor: C.forest }]}><T bold style={{ fontSize: 11, color: '#fff' }}>+ {tr.schedulePickup}</T></Pressable>}
         />
 
         {/* 2 chế độ: Đơn của tôi (bảo mật riêng tư) | {tr.mapFindTab} */}
@@ -1939,51 +2382,103 @@ export default function App() {
             })}
           </Card>
         )}
-        <DemoFootnote text={tr.vnOnlyNote} />
+        <Modal visible={pickupOpen} transparent animationType="slide" onRequestClose={() => setPickupOpen(false)}>
+          <View style={[st.modalBg, isDesktop && { justifyContent: 'center', alignItems: 'center' }]}>
+            <View style={[st.modalCard, isDesktop && { width: '92%', maxWidth: 460, borderRadius: 16, paddingBottom: 20 }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
+                <T h style={{ fontSize: 16.5 }}>{tr.pickupTitle}</T>
+                <Pressable onPress={() => setPickupOpen(false)}><T bold style={{ fontSize: 19 }}>✕</T></Pressable>
+              </View>
+              <T bold style={{ fontSize: 12, marginBottom: 4 }}>{tr.pickupDateLbl}</T>
+              <TextInput value={pickupDate} onChangeText={setPickupDate} style={st.modalInput} />
+              <T bold style={{ fontSize: 12, marginTop: 10, marginBottom: 4 }}>{tr.pickupAddrLbl}</T>
+              <TextInput value={pickupAddr} onChangeText={setPickupAddr} style={st.modalInput} />
+              <Btn title={tr.schedulePickup} onPress={submitPickup} style={{ marginTop: 14 }} />
+            </View>
+          </View>
+        </Modal>
       </View>
     );
   };
 
-  const renderEsg = () => (
-    <View>
-      <Header title={tr.esgTitle} sub={tr.esgSub} onBack={() => go('home', 'home')} />
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgReused}</T><T h style={{ fontSize: 20, color: C.forest, marginTop: 4 }}>1,260 {tr.tonUnit}</T></Card>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgCo2}</T><T h style={{ fontSize: 20, color: C.blue, marginTop: 4 }}>945 {tr.tonUnit}</T></Card>
-      </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgFarmers}</T><T h style={{ fontSize: 20, marginTop: 4 }}>142 {tr.farmersUnit}</T></Card>
-        <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgWater}</T><T h style={{ fontSize: 20, marginTop: 4 }}>3.200 m³</T></Card>
-      </View>
-      <Card>
-        <T h style={{ fontSize: 14.5, marginBottom: 14 }}>{tr.esgScoreTitle}</T>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-          {[['E', tr.esgE, 86, C.forest], ['S', tr.esgS, 79, C.gold], ['G', tr.esgG, 82, C.blue]].map(([k, vi, sc, col]) => (
-            <View key={k} style={{ alignItems: 'center', flex: 1 }}>
-              <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 6, borderColor: col, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T h style={{ fontSize: 19 }}>{sc}</T></View>
-              <T h style={{ fontSize: 13.5, color: col, marginTop: 6 }}>{k}</T><T style={{ fontSize: 11, color: C.mute }}>{vi}</T>
+  const renderEsg = () => {
+    const lvl = caps.esgLevel;
+    const tagLbl = lvl === 'pro' ? tr.esgProTag : lvl === 'personal' ? tr.esgPersonalTag : tr.esgBasicTag;
+    return (
+      <View>
+        <Header
+          title={lvl === 'personal' ? tr.tabMyEsg : tr.esgTitle}
+          sub={lvl === 'personal' ? tr.esgPersonalSub : tr.esgSub}
+          onBack={role === 'D' ? null : () => go('home', 'home')}
+          right={<Tag label={tagLbl} tone={lvl === 'pro' ? 'green' : lvl === 'personal' ? 'blue' : 'gold'} />}
+        />
+
+        {lvl === 'personal' ? (
+          <>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgPItems}</T><T h style={{ fontSize: 20, color: C.forest, marginTop: 4 }}>36</T></Card>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgPPlastic}</T><T h style={{ fontSize: 20, color: C.blue, marginTop: 4 }}>1.4 kg</T></Card>
             </View>
-          ))}
-        </View>
-      </Card>
-      <Card>
-        <T h style={{ fontSize: 14.5, marginBottom: 6 }}>{tr.esgTargetsTitle}</T>
-        {[[tr.esgT1, 91, C.forest], [tr.esgT2, 84, C.leaf], [tr.esgT3, 68, C.gold]].map(([l, p, col]) => (
-          <View key={l} style={{ marginTop: 9 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T style={{ fontSize: 12.5 }}>{l}</T><T bold style={{ fontSize: 12.5, color: col }}>{p}%</T></View>
-            <View style={st.progressTrack}><View style={[st.progressFill, { width: `${p}%`, backgroundColor: col }]} /></View>
-          </View>
-        ))}
-      </Card>
-      <DemoFootnote text={tr.demoFoot} />
-    </View>
-  );
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgPCo2}</T><T h style={{ fontSize: 20, color: C.forest, marginTop: 4 }}>4.2 kg</T></Card>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgPScore}</T><T h style={{ fontSize: 20, color: C.gold, marginTop: 4 }}>88 / 100</T></Card>
+            </View>
+            <Card style={{ backgroundColor: C.tint }}>
+              <T style={{ fontSize: 12.5, lineHeight: 19, color: C.ink }}>{tr.esgPNote}</T>
+            </Card>
+          </>
+        ) : (
+          <>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgReused}</T><T h style={{ fontSize: 20, color: C.forest, marginTop: 4 }}>1,260 {tr.tonUnit}</T></Card>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgCo2}</T><T h style={{ fontSize: 20, color: C.blue, marginTop: 4 }}>945 {tr.tonUnit}</T></Card>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgFarmers}</T><T h style={{ fontSize: 20, marginTop: 4 }}>142 {tr.farmersUnit}</T></Card>
+              <Card style={{ flex: 1 }}><T style={{ fontSize: 11.5, color: C.mute }}>{tr.esgWater}</T><T h style={{ fontSize: 20, marginTop: 4 }}>3,200 m³</T></Card>
+            </View>
+            {lvl === 'pro' ? (
+              <>
+                <Card style={{ backgroundColor: C.tint, paddingVertical: 10 }}>
+                  <T bold style={{ fontSize: 12, color: C.forest }}>{tr.esgProBadge}</T>
+                </Card>
+                <Card>
+                  <T h style={{ fontSize: 14.5, marginBottom: 14 }}>{tr.esgScoreTitle}</T>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+                    {[['E', tr.esgE, 86, C.forest], ['S', tr.esgS, 79, C.gold], ['G', tr.esgG, 82, C.blue]].map(([k, vi, sc, col]) => (
+                      <View key={k} style={{ alignItems: 'center', flex: 1 }}>
+                        <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 6, borderColor: col, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T h style={{ fontSize: 19 }}>{sc}</T></View>
+                        <T h style={{ fontSize: 13.5, color: col, marginTop: 6 }}>{k}</T><T style={{ fontSize: 11, color: C.mute }}>{vi}</T>
+                      </View>
+                    ))}
+                  </View>
+                </Card>
+                <Card>
+                  <T h style={{ fontSize: 14.5, marginBottom: 6 }}>{tr.esgTargetsTitle}</T>
+                  {[[tr.esgT1, 91, C.forest], [tr.esgT2, 84, C.leaf], [tr.esgT3, 68, C.gold]].map(([l, p, col]) => (
+                    <View key={l} style={{ marginTop: 9 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T style={{ fontSize: 12.5 }}>{l}</T><T bold style={{ fontSize: 12.5, color: col }}>{p}%</T></View>
+                      <View style={st.progressTrack}><View style={[st.progressFill, { width: `${p}%`, backgroundColor: col }]} /></View>
+                    </View>
+                  ))}
+                </Card>
+              </>
+            ) : (
+              <Card style={{ backgroundColor: C.goldTint }}>
+                <T style={{ fontSize: 12.5, lineHeight: 18, color: C.ink }}>{tr.esgBasicNote}</T>
+              </Card>
+            )}
+          </>
+        )}
+      </View>
+    );
+  };
 
   const renderStats = () => {
     const active = MONTHLY_VOL[statMonth];
     return (
       <View>
-        <Header title={tr.statsTitle} sub={tr.statsSub} />
+        <Header title={tr.statsTitle} sub={tr.statsRevSub} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>{tr.statsTotal}</T><T h style={{ fontSize: 20, color: C.forest, marginVertical: 4 }}>1,260 {tr.tonUnit}</T><T style={{ fontSize: 11.5, color: C.forest }}>+18% {tr.statsQoq}</T></Card>
           <Card style={{ flex: 1 }}><T style={{ fontSize: 12, color: C.mute }}>{tr.statsOrders}</T><T h style={{ fontSize: 20, marginVertical: 4 }}>48 {tr.statsOrdersUnit}</T><T style={{ fontSize: 11.5, color: C.forest }}>+25% {tr.statsQoq}</T></Card>
@@ -2011,13 +2506,33 @@ export default function App() {
             ))}
           </View>
         </Card>
+        <Card>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+            <T h style={{ fontSize: 14.5 }}>{tr.statsLotsTitle}</T>
+            <Tag label={`${tr.statsRevCard}: 1.13B ${tr.curShort}`} tone="green" />
+          </View>
+          {DEMO_LOTS.map((lt) => (
+            <View key={lt.code} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line }}>
+              <View>
+                <T bold style={{ fontSize: 13 }}>{lt.code} · {tr.cats[lt.cat]}</T>
+                <T style={{ fontSize: 11.5, color: C.mute }}>{lt.tons} {tr.tonUnit} · {lt.value} {tr.curShort}</T>
+              </View>
+              <Tag label={lt.status === 'reconciled' ? tr.lotReconciled : tr.lotPending} tone={lt.status === 'reconciled' ? 'green' : 'gold'} />
+            </View>
+          ))}
+        </Card>
         <Btn title={tr.esgTitle} onPress={() => go('esg', 'home')} />
-        <DemoFootnote text={tr.demoFoot} />
       </View>
     );
   };
 
-  const NAV_TABS = [
+  const NAV_TABS = role === 'D' ? [
+    { key: 'home', label: tr.tabHome, icon: 'home' },
+    { key: 'market', label: tr.tabEcoShop, icon: 'bag' },
+    { key: 'orders', label: tr.tabMyBuys, icon: 'box' },
+    { key: 'chat', label: tr.tabChat, icon: 'chat' },
+    { key: 'esg', label: tr.tabMyEsg, icon: 'leaf' },
+  ] : [
     { key: 'home', label: tr.tabHome, icon: 'home' },
     { key: 'orders', label: tr.tabOrders, icon: 'box' },
     { key: 'map', label: tr.tabMap, icon: 'map' },
@@ -2025,21 +2540,106 @@ export default function App() {
     { key: 'stats', label: tr.tabStats, icon: 'chart' },
   ];
 
+  const SIDEBAR_ITEMS = [
+    { key: 'home', tabKey: 'home', label: tr.tabHome, icon: 'home' },
+    { key: 'market', tabKey: role === 'D' ? 'market' : 'home', label: role === 'D' ? tr.tabEcoShop : tr.marketTitle, icon: role === 'D' ? 'bag' : 'cart' },
+    { key: 'orders', tabKey: 'orders', label: role === 'D' ? tr.tabMyBuys : tr.tabOrders, icon: 'box' },
+    ...(caps.liveMap ? [{ key: 'map', tabKey: 'map', label: tr.mapTitle, icon: 'map' }] : []),
+    { key: 'chat', tabKey: 'chat', label: tr.chatTitle, icon: 'chat' },
+    { key: 'loop', tabKey: 'home', label: tr.scLoop, icon: 'loop' },
+    { key: 'esg', tabKey: role === 'D' ? 'esg' : 'home', label: role === 'D' ? tr.tabMyEsg : tr.esgTitle, icon: 'leaf' },
+    ...(caps.stats ? [{ key: 'stats', tabKey: 'stats', label: tr.statsTitle, icon: 'chart' }] : []),
+  ];
+
   const screens = { auth: renderAuth, role: renderRole, loop: renderLoop, home: renderHome, market: renderMarket, detail: renderDetail, orders: renderOrders, chat: renderChat, map: renderMap, esg: renderEsg, stats: renderStats };
   const showNav = view !== 'role' && view !== 'auth';
+  const showBottomNav = showNav && !isDesktop;
 
   return (
-    <View style={st.safe}>
+    <View style={[st.safe, isDesktop && { alignItems: 'stretch', paddingTop: 0 }]}>
       <StatusBar barStyle="dark-content" backgroundColor={C.bg} />
-      <View style={st.frame}>
-        <ScrollView contentContainerStyle={{ padding: 15, paddingBottom: view === 'detail' ? 162 : showNav ? 88 : 28 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {(screens[view] || renderAuth)()}
-        </ScrollView>
+      <View style={isDesktop ? st.webShell : st.frame}>
+        {/* DESKTOP WEB SIDEBAR */}
+        {isDesktop && showNav ? (
+          <View style={st.sidebar}>
+            <Pressable onPress={() => go('home', 'home')} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+              <LogoMark size={40} />
+              <View style={{ marginLeft: 10, flex: 1 }}>
+                <T h style={{ fontSize: 17, color: C.forest }}>Strawvolution</T>
+                <T style={{ fontSize: 11, color: C.mute }}>From Waste to Worth</T>
+              </View>
+            </Pressable>
+
+            <View style={{ backgroundColor: C.bagasse, borderRadius: 11, padding: 10, borderWidth: 1, borderColor: C.line, marginBottom: 14 }}>
+              <T bold numberOfLines={1} style={{ fontSize: 12.5 }}>{user?.name || tr.guestName}</T>
+              <T numberOfLines={1} style={{ fontSize: 11, color: C.mute, marginTop: 2 }}>{role} · {tr.roles[role]}</T>
+              <Pressable onPress={() => go('role')} style={{ marginTop: 8, backgroundColor: C.surface, borderRadius: 7, paddingVertical: 5, alignItems: 'center', borderWidth: 1, borderColor: C.line }}>
+                <T bold style={{ fontSize: 11.5, color: C.forest }}>{tr.switchRole} ({role})</T>
+              </Pressable>
+            </View>
+
+            <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+              {SIDEBAR_ITEMS.map((item) => {
+                const active = view === item.key || (item.key === 'market' && view === 'detail');
+                return (
+                  <Pressable key={item.key} onPress={() => go(item.key, item.tabKey)} style={[st.sideItem, active && st.sideItemActive]}>
+                    <SketchIcon name={item.icon} size={19} color={active ? '#fff' : C.ink} stroke={active ? 2 : 1.7} />
+                    <T bold={active} style={{ fontSize: 13, color: active ? '#fff' : C.ink, marginLeft: 10 }}>{item.label}</T>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12, gap: 8 }}>
+              <Pressable onPress={() => setLangOpen(true)} style={[st.langPill, { alignItems: 'center' }]}>
+                <T bold style={{ fontSize: 12.5 }}>{curLang.flag} {curLang.label} ▾</T>
+              </Pressable>
+              {user ? (
+                <Pressable onPress={handleLogout} style={[st.roleSwitch, { alignItems: 'center' }]}>
+                  <T bold style={{ fontSize: 12, color: '#8C2F27' }}>{tr.logout}</T>
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+        ) : null}
+
+        <View style={{ flex: 1, backgroundColor: C.bg }}>
+          {/* DESKTOP WEB TOP BAR */}
+          {isDesktop && showNav ? (
+            <View style={st.webTopBar}>
+              <Pressable onPress={() => go('market', role === 'D' ? 'market' : 'home')} style={[st.searchBar, { flex: 1, maxWidth: 460, marginBottom: 0, paddingVertical: 8 }]}>
+                <SketchIcon name="search" size={16} color={C.mute} />
+                <T numberOfLines={1} style={{ color: C.mute, marginLeft: 8, fontSize: 13 }}>{tr.searchPh}</T>
+              </Pressable>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                {caps.ecoRecommend ? (
+                  <Pressable onPress={() => { go('market', 'market'); setCartOpen(true); }} style={[st.btn, { backgroundColor: C.forest, minHeight: 38, paddingVertical: 7, paddingHorizontal: 14, gap: 6 }]}>
+                    <SketchIcon name="cart" size={16} color="#fff" />
+                    <T bold style={{ fontSize: 12.5, color: '#fff' }}>{tr.cartTitle} ({cart.reduce((s, x) => s + x.qty, 0)})</T>
+                  </Pressable>
+                ) : (caps.postRaw || caps.postEco) ? (
+                  <Pressable onPress={() => { setPostType(caps.postRaw ? 'raw' : 'eco'); setSellOpen(true); go('market', 'home'); }} style={[st.btn, { backgroundColor: C.forest, minHeight: 38, paddingVertical: 7, paddingHorizontal: 14 }]}>
+                    <T bold style={{ fontSize: 12.5, color: '#fff' }}>+ {caps.postRaw ? tr.scReportStock : tr.postEcoBtn}</T>
+                  </Pressable>
+                ) : null}
+                <LangPill />
+              </View>
+            </View>
+          ) : null}
+
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={isDesktop ? { padding: 24, maxWidth: 1060, width: '100%', alignSelf: 'center', paddingBottom: 36 } : { padding: 15, paddingBottom: 24 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {(screens[view] || renderAuth)()}
+          </ScrollView>
 
         {/* Modal chọn ngôn ngữ (ưu tiên Tiếng Việt → English → các tiếng khác, có lá cờ) */}
         <Modal visible={langOpen} transparent animationType="fade" onRequestClose={() => setLangOpen(false)}>
-          <Pressable onPress={() => setLangOpen(false)} style={st.modalBg}>
-            <Pressable onPress={(e) => e.stopPropagation()} style={st.modalCard}>
+          <Pressable onPress={() => setLangOpen(false)} style={[st.modalBg, isDesktop && { justifyContent: 'center', alignItems: 'center' }]}>
+            <Pressable onPress={(e) => e.stopPropagation()} style={[st.modalCard, isDesktop && { width: '92%', maxWidth: 460, borderRadius: 16, paddingBottom: 20 }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <T h style={{ fontSize: 16.5 }}>{tr.langTitle}</T>
                 <Pressable onPress={() => setLangOpen(false)}><T bold style={{ fontSize: 18 }}>✕</T></Pressable>
@@ -2065,7 +2665,7 @@ export default function App() {
           </Pressable>
         </Modal>
 
-        {toast ? <View pointerEvents="none" style={[st.toastWrap, { bottom: view === 'detail' ? 144 : 78 }]}><View style={st.toast}><T style={{ color: '#FCFBF6', fontSize: 12.5 }}>{toast}</T></View></View> : null}
+        {toast ? <View pointerEvents="none" style={[st.toastWrap, { bottom: (view === 'detail' ? 142 : showNav ? 74 : 24) + SAFE_BOTTOM }]}><View style={st.toast}><T style={{ color: '#FCFBF6', fontSize: 12.5 }}>{toast}</T></View></View> : null}
         {view === 'detail' ? (
           <View style={st.stickyBar}>
             <View style={{ flex: 1, marginRight: 8 }}>
@@ -2076,7 +2676,7 @@ export default function App() {
             <Btn title={tr.placeOrder} onPress={placeOrder} style={{ minHeight: 42, paddingHorizontal: 16 }} />
           </View>
         ) : null}
-        {showNav ? (
+        {showBottomNav ? (
           <View style={st.navBar}>
             {NAV_TABS.map((t) => {
               const active = tab === t.key;
@@ -2090,14 +2690,20 @@ export default function App() {
             })}
           </View>
         ) : null}
+        </View>
       </View>
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: C.bg, alignItems: 'center', paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : Platform.OS === 'ios' ? 44 : 0 },
+  safe: { flex: 1, backgroundColor: C.bg, alignItems: 'center', paddingTop: SAFE_TOP },
   frame: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: C.bg },
+  webShell: { flex: 1, width: '100%', flexDirection: 'row', backgroundColor: C.bg },
+  sidebar: { width: 244, backgroundColor: C.surface, borderRightWidth: 1, borderRightColor: C.line, padding: 16 },
+  sideItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, marginBottom: 4 },
+  sideItemActive: { backgroundColor: C.forest },
+  webTopBar: { height: 60, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.line, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
   card: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 12, padding: 13, marginBottom: 10 },
   listGroup: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   roleRow: { flexDirection: 'row', alignItems: 'center', padding: 13 },
@@ -2139,11 +2745,11 @@ const st = StyleSheet.create({
   chatInput: { flex: 1, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 10, fontSize: 13.5, color: C.ink },
   sendBtn: { width: 44, height: 44, borderRadius: 10, backgroundColor: C.forest, alignItems: 'center', justifyContent: 'center' },
   modalBg: { flex: 1, backgroundColor: 'rgba(30,34,27,0.45)', justifyContent: 'flex-end' },
-  modalCard: { backgroundColor: C.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 28 },
+  modalCard: { backgroundColor: C.bg, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 18, paddingBottom: 24 + SAFE_BOTTOM },
   modalInput: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: C.ink },
   toastWrap: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   toast: { backgroundColor: C.ink, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 8 },
-  stickyBar: { position: 'absolute', left: 0, right: 0, bottom: 64, backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center' },
-  navBar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 64, backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.line, flexDirection: 'row' },
+  stickyBar: { backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center' },
+  navBar: { backgroundColor: C.surface, borderTopWidth: 1, borderTopColor: C.line, flexDirection: 'row', paddingTop: 9, paddingBottom: Math.max(9, SAFE_BOTTOM) },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
