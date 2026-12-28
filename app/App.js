@@ -2,14 +2,26 @@
 // Chỉ dùng 'react' và 'react-native' — không cần cài thêm thư viện nào.
 // Slogan: "From Waste to Worth" | Dữ liệu mẫu (Bước 1)
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, Image, ScrollView, Pressable, TextInput, Switch, Modal,
-  StyleSheet, Platform, StatusBar, Linking, useWindowDimensions,
+  StyleSheet, Platform, StatusBar, Linking, useWindowDimensions, Animated,
 } from 'react-native';
 
 // Logo Strawvolution 320x320 mượt anti-aliased trên nền bã mía (#E8E0CB)
 const LOGO_URI = 'data:image/png;base64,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';
+
+// Ảnh chụp thật (Creative Commons từ Wikimedia Commons — không dùng ảnh AI)
+const PHOTOS = {
+  hero: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sugarcane_plantation_01.jpg?width=900',
+  wet: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bagasse_dsc08999.jpg?width=640',
+  dry: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sugarcane_bagasse.jpg?width=640',
+  fermented: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bagasse_in_Hainan_-_01.jpg?width=640',
+  e1: 'https://commons.wikimedia.org/wiki/Special:FilePath/Drinking_straws_made_of_paper-02ASD.jpg?width=640',
+  e2: 'https://commons.wikimedia.org/wiki/Special:FilePath/Food_packages_(1).jpg?width=640',
+  e3: 'https://commons.wikimedia.org/wiki/Special:FilePath/McDonalds_Molded_Pulp_Drink_Tray_Top.jpg?width=640',
+  e4: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sugar_cane_jubair.jpg?width=640',
+};
 
 // Bảng màu lấy cảm hứng từ giấy & sợi bã mía tự nhiên
 const C = {
@@ -1199,20 +1211,45 @@ const T = ({ style, bold, h, children, ...p }) => (
   <Text style={[{ color: C.ink, fontSize: 14, fontFamily: h ? F.heading : F.body, fontWeight: h || bold ? '700' : '400', includeFontPadding: false }, style]} {...p}>{children}</Text>
 );
 
+const LiveDot = ({ color = '#4ADE80', size = 8 }) => {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 950, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: 950, useNativeDriver: true }),
+      ])
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [pulse]);
+  return (
+    <View style={{ width: size + 6, height: size + 6, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={{ position: 'absolute', width: size + 6, height: size + 6, borderRadius: (size + 6) / 2, backgroundColor: color, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.08] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.55] }) }] }} />
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />
+    </View>
+  );
+};
+
 const Card = ({ children, style, onPress }) =>
-  onPress ? <Pressable onPress={onPress} style={({ pressed }) => [st.card, pressed && { opacity: 0.92 }, style]}>{children}</Pressable>
+  onPress ? <Pressable onPress={onPress} style={({ pressed }) => [st.card, pressed && { opacity: 0.94, transform: [{ scale: 0.985 }] }, style]}>{children}</Pressable>
     : <View style={[st.card, style]}>{children}</View>;
 
 const Btn = ({ title, onPress, alt, style }) => (
-  <Pressable onPress={onPress} style={({ pressed }) => [st.btn, alt ? { backgroundColor: C.bagasse, borderWidth: 1, borderColor: C.line } : { backgroundColor: C.forest }, pressed && { opacity: 0.85 }, style]}>
+  <Pressable onPress={onPress} style={({ pressed }) => [st.btn, alt ? { backgroundColor: C.bagasse, borderWidth: 1, borderColor: C.line } : st.btnPrimary, pressed && { opacity: 0.88, transform: [{ scale: 0.975 }] }, style]}>
     <T bold style={{ color: alt ? C.ink : '#FAF9F4', fontSize: 13.5 }}>{title}</T>
   </Pressable>
 );
 
-const Tag = ({ label, tone = 'neutral' }) => {
-  const m = { neutral: [C.bagasse, C.ink], green: [C.tint, C.forest], gold: [C.goldTint, '#7D5710'], blue: ['#E5EEF7', C.blue] };
+const Tag = ({ label, tone = 'neutral', live }) => {
+  const m = { neutral: [C.bagasse, C.ink], green: ['#DDF0D6', C.forest], gold: ['#F6E6BE', '#7A510A'], blue: ['#DFECF9', C.blue] };
   const [bg, fg] = m[tone] || m.neutral;
-  return <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3, alignSelf: 'flex-start' }}><T bold style={{ fontSize: 10.5, color: fg }}>{label}</T></View>;
+  return (
+    <View style={{ backgroundColor: bg, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3.5, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      {live ? <LiveDot color={fg} size={6} /> : null}
+      <T bold style={{ fontSize: 10.5, color: fg }}>{label}</T>
+    </View>
+  );
 };
 
 const DemoFootnote = ({ text }) => (
@@ -1230,10 +1267,26 @@ const Header = ({ title, sub, onBack, right }) => (
   </View>
 );
 
-const MaterialThumb = ({ swatch, icon, w = 72, h = 72, label }) => (
-  <View style={{ width: w, height: h, borderRadius: 10, backgroundColor: swatch, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
-    <SketchIcon name={icon} size={h >= 120 ? 38 : 26} color={C.ink} stroke={1.8} />
-    {label ? <T bold style={{ fontSize: 11, color: C.ink, marginTop: 6 }}>{label}</T> : null}
+const MaterialThumb = ({ swatch, icon, photo, w = 78, h = 78, label }) => (
+  <View style={{ width: w, height: h, borderRadius: 13, backgroundColor: swatch, borderWidth: 1, borderColor: 'rgba(30,107,59,0.16)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' }}>
+    {photo ? (
+      <>
+        <Image source={{ uri: photo }} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} resizeMode="cover" />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '42%', backgroundColor: 'rgba(20,38,24,0.28)' }} />
+      </>
+    ) : (
+      <>
+        <View style={{ position: 'absolute', right: -16, top: -18, width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(255,255,255,0.34)' }} />
+        <View style={{ width: h >= 120 ? 58 : 42, height: h >= 120 ? 58 : 42, borderRadius: 99, backgroundColor: 'rgba(252,251,246,0.9)', alignItems: 'center', justifyContent: 'center' }}>
+          <SketchIcon name={icon} size={h >= 120 ? 30 : 21} color={C.forest} stroke={1.9} />
+        </View>
+      </>
+    )}
+    {label ? (
+      <View style={{ position: 'absolute', bottom: 7, left: 8, backgroundColor: 'rgba(252,251,246,0.94)', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2.5 }}>
+        <T bold style={{ fontSize: 10.5, color: C.forest }}>{label}</T>
+      </View>
+    ) : null}
   </View>
 );
 
@@ -1467,10 +1520,12 @@ export default function App() {
         <LangPill />
       </View>
       <View style={isDesktop ? { flexDirection: 'row', gap: 28, alignItems: 'stretch' } : null}>
-        <View style={isDesktop ? { flex: 1, backgroundColor: C.bagasse, borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 28, justifyContent: 'center', alignItems: 'center' } : { alignItems: 'center', paddingTop: 6, paddingBottom: 18 }}>
+        <View style={isDesktop ? { flex: 1, backgroundColor: '#1A5B32', borderRadius: 20, padding: 28, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' } : { alignItems: 'center', paddingTop: 6, paddingBottom: 18 }}>
+          {isDesktop ? <Image source={{ uri: PHOTOS.hero }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} resizeMode="cover" /> : null}
+          {isDesktop ? <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(18, 66, 36, 0.76)' }} /> : null}
           <LogoMark size={isDesktop ? 96 : 80} />
-          <T h style={{ fontSize: isDesktop ? 28 : 24, color: C.forest, marginTop: 14, letterSpacing: -0.3 }}>Strawvolution</T>
-          <T style={{ fontSize: isDesktop ? 14 : 12.5, color: C.mute, marginTop: 3 }}>From Waste to Worth</T>
+          <T h style={{ fontSize: isDesktop ? 28 : 24, color: isDesktop ? '#FCFBF6' : C.forest, marginTop: 14, letterSpacing: -0.3 }}>Strawvolution</T>
+          <T style={{ fontSize: isDesktop ? 14 : 12.5, color: isDesktop ? '#BFE6B2' : C.mute, marginTop: 3 }}>From Waste to Worth</T>
           {isDesktop ? (
             <View style={{ width: '100%', marginTop: 22, gap: 8 }}>
               {ROLES.map((r) => (
@@ -1707,23 +1762,71 @@ export default function App() {
           </>
         ) : null}
 
-        <View style={st.grid}>
-          {shortcuts.map(([ic, l, fn]) => (
-            <Pressable key={l} onPress={fn} style={[st.shortcut, isDesktop && { width: '16.6%', marginBottom: 14 }]}>
-              <View style={st.shortcutBox}><SketchIcon name={ic} size={23} /></View>
-              <T numberOfLines={1} style={{ fontSize: 11.5, marginTop: 6 }}>{l}</T>
+        {/* HERO BANNER ĐỒNG MÍA XANH RỪNG SINH ĐỘNG */}
+        <View style={st.heroCard}>
+          <Image source={{ uri: PHOTOS.hero }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, width: '100%', height: '100%' }} resizeMode="cover" />
+          <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(18, 66, 36, 0.72)' }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, gap: 6 }}>
+              <LiveDot color="#86EFAC" size={6} />
+              <T bold style={{ fontSize: 11, color: '#ECF7E8' }}>From Waste to Worth</T>
+            </View>
+            <View style={{ backgroundColor: '#D9A94A', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3.5 }}>
+              <T bold style={{ fontSize: 10.5, color: '#1E221B' }}>{role} · {tr.roles[role]}</T>
+            </View>
+          </View>
+          <T h style={{ fontSize: isDesktop ? 22 : 18.5, color: '#FCFBF6', marginTop: 11 }}>
+            {tr.welcome}, {user?.name || tr.guestName}!
+          </T>
+          <T style={{ fontSize: 12, color: 'rgba(242,237,224,0.84)', marginTop: 3 }}>
+            {tr.roleInfo[role].desc}
+          </T>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 13 }}>
+            <View style={st.heroStat}>
+              <T h style={{ fontSize: 14.5, color: '#FCFBF6' }}>{role === 'D' ? '36' : '1,260'}</T>
+              <T numberOfLines={1} style={{ fontSize: 10, color: 'rgba(242,237,224,0.78)', marginTop: 1 }}>{role === 'D' ? tr.esgPItems : tr.tonUnit}</T>
+            </View>
+            <View style={st.heroStat}>
+              <T h style={{ fontSize: 14.5, color: '#A7F3A0' }}>{role === 'D' ? '1.4 kg' : '945 ' + tr.tonUnit}</T>
+              <T numberOfLines={1} style={{ fontSize: 10, color: 'rgba(242,237,224,0.78)', marginTop: 1 }}>{role === 'D' ? tr.esgPPlastic : 'CO₂e'}</T>
+            </View>
+            <Pressable
+              onPress={() => go(caps.ecoRecommend ? 'market' : caps.liveMap ? 'map' : 'market', caps.ecoRecommend ? 'market' : caps.liveMap ? 'map' : 'home')}
+              style={({ pressed }) => [st.heroCta, pressed && { opacity: 0.88 }]}
+            >
+              <T bold numberOfLines={1} style={{ fontSize: 12, color: '#1A4B2B' }}>
+                {caps.ecoRecommend ? tr.scEcoRec : caps.liveMap ? tr.scPickupMap : tr.scBuy} →
+              </T>
             </Pressable>
-          ))}
+          </View>
+        </View>
+
+        <View style={st.grid}>
+          {shortcuts.map(([ic, l, fn]) => {
+            const palette = {
+              cart: ['#DFF0D8', '#1E6B3B'], bag: ['#DFF0D8', '#1E6B3B'], plus: ['#F6E6C2', '#8A5E10'],
+              map: ['#DCEBF8', '#1E5C94'], box: ['#F5DFD6', '#9A4324'], chat: ['#D9EFE6', '#176B53'],
+              leaf: ['#E3F2D3', '#2F7A2B'], chart: ['#E8E2F6', '#5B4596'], loop: ['#EDE5D0', '#5C4920'],
+            }[ic] || [C.bagasse, C.forest];
+            return (
+              <Pressable key={l} onPress={fn} style={({ pressed }) => [st.shortcut, isDesktop && { width: '16.6%', marginBottom: 14 }, pressed && { transform: [{ scale: 0.95 }] }]}>
+                <View style={[st.shortcutBox, { backgroundColor: palette[0], borderColor: 'rgba(30,34,27,0.06)' }]}>
+                  <SketchIcon name={ic} size={23} color={palette[1]} stroke={1.9} />
+                </View>
+                <T bold numberOfLines={1} style={{ fontSize: 11.5, marginTop: 6, color: C.ink }}>{l}</T>
+              </Pressable>
+            );
+          })}
         </View>
 
         {activeOrder ? (
-          <Card onPress={() => go(caps.liveMap ? 'map' : 'orders', caps.liveMap ? 'map' : 'orders')} style={{ paddingVertical: 12 }}>
+          <Card onPress={() => go(caps.liveMap ? 'map' : 'orders', caps.liveMap ? 'map' : 'orders')} style={{ paddingVertical: 13, borderLeftWidth: 4, borderLeftColor: C.forest }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <View style={st.sketchWell}><SketchIcon name="truck" size={22} color={C.forest} /></View>
+              <View style={[st.sketchWell, { backgroundColor: '#DFF0D8', borderColor: '#C2DFB7' }]}><SketchIcon name="truck" size={22} color={C.forest} /></View>
               <View style={{ flex: 1, marginLeft: 10 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <T h style={{ fontSize: 14 }}>{tr.orderPrefix} {activeOrder.id}</T>
-                  <Tag label={tr.orderFilters[activeOrder.statusKey]} tone={activeOrder.step === 4 ? 'green' : 'gold'} />
+                  <Tag label={tr.orderFilters[activeOrder.statusKey]} tone={activeOrder.step === 4 ? 'green' : 'gold'} live={activeOrder.step < 4} />
                 </View>
                 <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{tr.cats[activeOrder.cat]} · {activeOrder.qtyTons ? `${activeOrder.qtyTons} ${tr.tonUnit}` : fmtQty(activeOrder.qtyKg, tr.tonUnit)}</T>
               </View>
@@ -1747,7 +1850,7 @@ export default function App() {
             <ScrollView horizontal={!isDesktop} showsHorizontalScrollIndicator={false} style={!isDesktop ? { marginBottom: 12 } : { width: '100%' }} contentContainerStyle={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } : null}>
               {ecoItems.map((ec) => (
                 <Card key={ec.id} style={isDesktop ? { width: '31.8%', padding: 12, marginBottom: 0 } : { width: 204, marginRight: 10, padding: 11 }}>
-                  <MaterialThumb swatch={ec.swatch} icon={ec.icon} w="100%" h={82} label={`★ ${ec.rating}`} />
+                  <MaterialThumb swatch={ec.swatch} icon={ec.icon} photo={PHOTOS[ec.id] || PHOTOS.e1} w="100%" h={116} label={`★ ${ec.rating}`} />
                   <T h numberOfLines={1} style={{ fontSize: 13.5, marginTop: 9 }}>{ec.customName || tr.ecoNames[ec.id]}</T>
                   <T bold style={{ color: C.forest, fontSize: 13.5, marginTop: 2 }}>{fmt(ec.price)} {tr.curShort}/{ec.unit}</T>
                   <T numberOfLines={1} style={{ fontSize: 11, color: C.mute, marginTop: 3 }}>{ec.seller}</T>
@@ -1767,7 +1870,7 @@ export default function App() {
             <ScrollView horizontal={!isDesktop} showsHorizontalScrollIndicator={false} style={!isDesktop ? { marginBottom: 12 } : { width: '100%' }} contentContainerStyle={isDesktop ? { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } : null}>
               {items.map((it) => (
                 <Card key={it.id} onPress={() => openItem(it.id)} style={isDesktop ? { width: '31.8%', padding: 12, marginBottom: 0 } : { width: 196, marginRight: 10, padding: 11 }}>
-                  <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={82} />
+                  <MaterialThumb swatch={it.swatch} icon={it.icon} photo={PHOTOS[it.cat] || PHOTOS.dry} w="100%" h={116} />
                   <T h style={{ fontSize: 14.5, marginTop: 9 }}>{tr.cats[it.cat]}</T>
                   <T bold style={{ color: C.forest, fontSize: 13.5, marginTop: 2 }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
                   <T numberOfLines={1} style={{ fontSize: 11.5, color: C.mute, marginTop: 3 }}>{it.seller}</T>
@@ -1854,7 +1957,7 @@ export default function App() {
             {filtered.map((it) => (
               <Card key={it.id}>
                 <Pressable onPress={() => openItem(it.id)} style={{ flexDirection: 'row' }}>
-                  <MaterialThumb swatch={it.swatch} icon={it.icon} />
+                  <MaterialThumb swatch={it.swatch} icon={it.icon} photo={PHOTOS[it.cat] || PHOTOS.dry} w={92} h={84} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><T h style={{ fontSize: 15 }}>{tr.cats[it.cat]}</T><Tag label={`${it.stockTons} ${tr.tonUnit}`} tone="green" /></View>
                     <T style={{ fontSize: 12, color: C.mute, marginTop: 2 }}>{it.customPost ? tr.demoPostSub : tr.itemSubs[it.cat]} · {it.location}</T>
@@ -1874,7 +1977,7 @@ export default function App() {
             {filteredEco.map((ec) => (
               <Card key={ec.id}>
                 <View style={{ flexDirection: 'row' }}>
-                  <MaterialThumb swatch={ec.swatch} icon={ec.icon} />
+                  <MaterialThumb swatch={ec.swatch} icon={ec.icon} photo={PHOTOS[ec.id] || PHOTOS.e1} w={92} h={84} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <T h style={{ fontSize: 14.5, flex: 1, marginRight: 6 }}>{ec.customName || tr.ecoNames[ec.id]}</T>
@@ -1980,7 +2083,7 @@ export default function App() {
     return (
       <View>
         <Header title={tr.cats[it.cat]} sub={it.seller} onBack={() => go('market', 'home')} />
-        <MaterialThumb swatch={it.swatch} icon={it.icon} w="100%" h={138} label={`${tr.cats[it.cat]} · ${it.location}`} />
+        <MaterialThumb swatch={it.swatch} icon={it.icon} photo={PHOTOS[it.cat] || PHOTOS.dry} w="100%" h={190} label={`${tr.cats[it.cat]} · ${it.location}`} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginVertical: 12 }}>
           <View style={{ flex: 1, marginRight: 8 }}>
             <T h style={{ fontSize: 21, color: C.forest }}>{fmt(it.lo)} – {fmt(it.hi)} {tr.curUnit}</T>
@@ -2704,7 +2807,11 @@ const st = StyleSheet.create({
   sideItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 10, marginBottom: 4 },
   sideItemActive: { backgroundColor: C.forest },
   webTopBar: { height: 60, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.line, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
-  card: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 12, padding: 13, marginBottom: 10 },
+  card: { backgroundColor: C.surface, borderColor: '#E1DAC8', borderWidth: 1, borderRadius: 15, padding: 14, marginBottom: 11, shadowColor: '#243521', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+  btnPrimary: { backgroundColor: C.forest, shadowColor: C.forest, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.22, shadowRadius: 8, elevation: 3 },
+  heroCard: { backgroundColor: '#1A5B32', borderRadius: 18, padding: 16, marginBottom: 15, overflow: 'hidden', position: 'relative', shadowColor: '#123D22', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 4 },
+  heroStat: { flex: 1, backgroundColor: 'rgba(255,255,255,0.11)', borderRadius: 11, paddingVertical: 8, paddingHorizontal: 10 },
+  heroCta: { flex: 1.25, backgroundColor: '#F5E7C3', borderRadius: 11, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
   listGroup: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   roleRow: { flexDirection: 'row', alignItems: 'center', padding: 13 },
   sketchWell: { width: 44, height: 44, borderRadius: 11, backgroundColor: C.bagasse, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
@@ -2720,7 +2827,7 @@ const st = StyleSheet.create({
   searchInput: { flex: 1, marginLeft: 8, fontSize: 13.5, color: C.ink, padding: 0 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 6 },
   shortcut: { width: '25%', alignItems: 'center', marginBottom: 13 },
-  shortcutBox: { width: 50, height: 50, borderRadius: 13, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  shortcutBox: { width: 54, height: 54, borderRadius: 16, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', shadowColor: '#243521', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 5, elevation: 1 },
   progressTrack: { height: 6, borderRadius: 4, backgroundColor: C.bagasse, marginVertical: 8, overflow: 'hidden' },
   progressFill: { height: 6, borderRadius: 4, backgroundColor: C.forest },
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, marginRight: 8 },
